@@ -1,0 +1,138 @@
+.study-container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.materials-box {
+  background: var(--card);
+  padding: 2rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  min-height: 300px;
+}
+
+.search-container {
+  display: flex;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.search-container input {
+  flex: 1;
+}
+
+.filter-selection {
+  margin-bottom: 1.5rem;
+}
+
+.filter-selection h3 {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+}
+
+.filter-selection .filter-btn {
+  padding: 0.5rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin: 0.25rem;
+  font-size: 0.85rem;
+}
+
+.filter-selection .filter-btn:hover {
+  border-color: var(--border-light);
+  color: var(--text);
+}
+
+.filter-selection .filter-btn.active {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.placeholder-message {
+  color: var(--text-dim);
+  text-align: center;
+  padding: 3rem 1rem;
+  font-size: 0.9rem;
+}
+
+.search-result {
+  margin: 1rem 0;
+  padding: 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.2s ease;
+  position: relative;
+}
+
+.search-result:hover {
+  border-color: var(--border-light);
+}
+
+.search-result .material-type {
+  position: absolute;
+  top: 0;
+  right: 0;
+  padding: 0.35rem 0.75rem;
+  border-radius: 0 var(--radius) 0 var(--radius);
+  font-weight: 600;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.search-result.video .material-type { background: #6f42c1; color: #fff; }
+.search-result.tutorial .material-type { background: #007bff; color: #fff; }
+.search-result.article .material-type { background: #28a745; color: #fff; }
+
+.search-result h4 {
+  color: var(--text);
+  margin-bottom: 0.5rem;
+  padding-right: 5rem;
+}
+
+.search-result p {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  margin-bottom: 0.75rem;
+}
+
+.search-result .button-container {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.search-result .source {
+  color: var(--text-dim);
+  font-size: 0.8rem;
+  margin-top: 0.5rem;
+}
+
+.learn-more-content {
+  margin-top: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+}
+
+@media (max-width: 768px) {
+  .materials-box { padding: 1.25rem; }
+  .search-container { flex-direction: column; }
+  .button-container { flex-direction: column; }
+}
+
+/* study-materials.css */
+
+/* study-materials.css */

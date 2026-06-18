@@ -1,0 +1,62 @@
+.interest-form {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 2.5rem;
+  background: var(--card);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  transition: border-color 0.25s ease;
+}
+
+.interest-form:hover {
+  border-color: var(--border-light);
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+#career-results {
+  margin-top: 2rem;
+  animation: fadeUp 0.4s ease;
+}
+
+.career-card {
+  margin-bottom: 1.25rem;
+  padding: 1.5rem;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+
+.career-card:hover {
+  border-color: var(--border-light);
+  transform: translateY(-2px);
+}
+
+.career-card h4 {
+  color: var(--accent);
+  margin-bottom: 0.5rem;
+}
+
+.career-stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0.75rem 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+/* career-guidance.css */
+
+/* career-guidance.css */

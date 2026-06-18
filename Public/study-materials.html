@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Virtual Mentor - Study Materials</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/study-materials.css">
+    <style>
+        .study-container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .materials-box {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border);
+        }
+
+        .search-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        #materials-search {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 5px;
+            background: #222;
+            color: #fff;
+        }
+
+        .cta-button {
+            padding: 0.75rem 1.5rem;
+            background: #333;
+            color: #fff;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: background 0.3s ease;
+        }
+
+        .cta-button:hover {
+            background: #555;
+        }
+
+        .filter-selection {
+            margin: 1rem 0;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            margin: 0.25rem;
+            background: #444;
+            color: #fff;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background: #666;
+        }
+
+        .placeholder-message {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .search-result {
+            margin: 1rem 0;
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 5px;
+            background: var(--surface);
+        }
+
+        .material-type {
+            font-weight: bold;
+            color: #888;
+        }
+
+        .button-container {
+            margin-top: 0.5rem;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .learn-more-content {
+            margin-top: 0.5rem;
+            padding: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 5px;
+        }
+
+        .source {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+    </style>
+</head>
+<body>
+    <nav class="topnav">
+        <a href="index.html" class="logo">YEDU</a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="learning-path.html">Learning Path</a>
+            <a href="study-materials.html" class="active">Study Materials</a>
+            <a href="career-guidance.html">Career Guidance</a>
+            <div class="dropdown">
+                <a href="#" class="dropbtn">Features ▾</a>
+                <div class="dropdown-content">
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                    <a href="1to1.html">1:1 Session</a>
+                    <a href="roadmap-search.html">Find Roadmap</a>
+                    <a href="roadmap-viewer.html">Roadmap Viewer</a>
+                    <a href="indexx.html">Career Game</a>
+                    <a href="admin-login.html">Admin</a>
+                </div>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span id="user-welcome" style="display:none;"></span>
+            <a href="login.html" id="login-btn">Login</a>
+            <a href="signup.html" id="signup-btn">Sign Up</a>
+            <button id="logout-btn" style="display:none;">Logout</button>
+        </div>
+        <button class="mobile-menu">&#9776;</button>
+    </nav>
+    <div class="mobile-nav">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="learning-path.html">Learning Path</a>
+        <a href="study-materials.html" class="active">Study Materials</a>
+        <a href="career-guidance.html">Career Guidance</a>
+        <a href="youtube-summarizer.html">YouTube Summarizer</a>
+        <a href="faqs.html">Take a Quiz</a>
+        <a href="1to1.html">1:1 Session</a>
+        <a href="roadmap-search.html">Find Roadmap</a>
+        <a href="roadmap-viewer.html">Roadmap Viewer</a>
+        <a href="indexx.html">Career Game</a>
+        <hr style="border-color:rgba(255,255,255,0.1);margin:0.5rem 0;">
+        <a href="login.html">Login</a>
+        <a href="signup.html">Sign Up</a>
+    </div>
+
+    <main>
+        <h2>Study Materials</h2>
+        <div class="study-container">
+            <div class="materials-box">
+                <div class="search-container">
+                    <input type="text" id="materials-search" placeholder="Search for topics (e.g., Python, AI)...">
+                    <button onclick="searchMaterials()" class="cta-button">Search</button>
+                </div>
+                <div class="filter-selection" style="display: none;">
+                    <h3>Select Study Material Type</h3>
+                    <button class="filter-btn active" data-filter="all">All</button>
+                    <button class="filter-btn" data-filter="video">Videos</button>
+                    <button class="filter-btn" data-filter="article">Articles</button>
+                    <button class="filter-btn" data-filter="tutorial">Tutorials</button>
+                </div>
+                <div class="placeholder-message">Enter a topic to find recommended study materials</div>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">YEDU</a>
+                <p>Your AI-powered learning mentor. Personalized paths, smart resources, career guidance.</p>
+            </div>
+            <div class="footer-links">
+                <div>
+                    <h4>Learn</h4>
+                    <a href="learning-path.html">Learning Path</a>
+                    <a href="study-materials.html">Study Materials</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                </div>
+                <div>
+                    <h4>Tools</h4>
+                    <a href="career-guidance.html">Career Guidance</a>
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="roadmap-search.html">Roadmaps</a>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                    <a href="dashboard.html">Dashboard</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 YEDU. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const materialId = urlParams.get('materialId');
+            if (materialId) {
+                fetchStudyMaterialById(materialId);
+            }
+        });
+
+        async function fetchStudyMaterialById(materialId) {
+            try {
+                const response = await fetch(`/api/history/study-materials/${materialId}`, {
+                    credentials: 'include' // Ensure cookies/session are sent
+                });
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`Failed to fetch study material: ${response.status} - ${errorText}`);
+                }
+                const material = await response.json();
+                const materialsBox = document.querySelector('.materials-box');
+                if (!materialsBox) return;
+
+                const formatUrl = (url) => {
+                    try {
+                        new URL(url);
+                        return url;
+                    } catch {
+                        return '#';
+                    }
+                };
+
+                const resources = Array.isArray(material.results) ? material.results : (Array.isArray(material) ? material : []);
+                if (!resources.length) {
+                    throw new Error('Invalid response format: missing or invalid results');
+                }
+
+                const grouped = resources.reduce((acc, resource) => {
+                    if (!acc[resource.source]) acc[resource.source] = [];
+                    acc[resource.source].push(resource);
+                    return acc;
+                }, {});
+
+                materialsBox.innerHTML = `
+                    <div class="search-container">
+                        <input type="text" id="materials-search" placeholder="Search for topics (e.g., Python, AI)..." value="${material.topic}">
+                        <button onclick="searchMaterials()" class="cta-button">Search</button>
+                    </div>
+                    <div class="filter-selection" style="display: none;">
+                        <h3>Select Study Material Type</h3>
+                        <button class="filter-btn ${material.filter === 'all' ? 'active' : ''}" data-filter="all">All</button>
+                        <button class="filter-btn ${material.filter === 'book' ? 'active' : ''}" data-filter="book">Books</button>
+                        <button class="filter-btn ${material.filter === 'article' ? 'active' : ''}" data-filter="article">Articles</button>
+                        <button class="filter-btn ${material.filter === 'course' ? 'active' : ''}" data-filter="course">Courses</button>
+                        <button class="filter-btn ${material.filter === 'video' ? 'active' : ''}" data-filter="video">Videos</button>
+                    </div>
+                    <h3>Recommended Resources for "${material.topic}"</h3>
+                    ${Object.entries(grouped).map(([source, resources]) => `
+                        <h4>${source}</h4>
+                        ${resources.map(resource => `
+                            <div class="search-result ${resource.type}">
+                                <span class="material-type">${resource.type.charAt(0).toUpperCase() + resource.type.slice(1)}</span>
+                                <h4>${resource.title}</h4>
+                                <p>${resource.description || 'No description available'}${resource.duration ? ` - Duration: ${resource.duration}` : ''}</p>
+                                <div class="button-container">
+                                    <a href="${formatUrl(resource.url)}" target="_blank" class="cta-button">View Resource</a>
+                                    <button class="cta-button learn-more-btn" onclick="getStudyDetails(this, '${resource.title.replace(/'/g, "\\'")}')">Learn More</button>
+                                </div>
+                                <div class="learn-more-content" style="display: none;"></div>
+                            </div>
+                        `).join('')}
+                    `).join('')}
+                `;
+                initializeFilterButtons();
+            } catch (error) {
+                console.error('Error fetching study material:', error);
+                document.querySelector('.materials-box').innerHTML += `<p>Error: ${error.message}</p>`;
+            }
+        }
+
+        async function searchMaterials() {
+            const topic = document.getElementById('materials-search').value.trim();
+            if (!topic) {
+                alert('Please enter a topic to search.');
+                return;
+            }
+
+            const materialsBox = document.querySelector('.materials-box');
+            materialsBox.innerHTML = '<div class="placeholder-message">Loading...</div>';
+
+            try {
+                const filter = document.querySelector('.filter-btn.active')?.dataset.filter || 'all';
+                const response = await fetch('/api/study-materials', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic, filter })
+                });
+
+                if (!response.ok) {
+                    throw new Error(`Failed to fetch study materials: ${response.status}`);
+                }
+
+                const data = await response.json();
+                const formatUrl = (url) => {
+                    try {
+                        new URL(url);
+                        return url;
+                    } catch {
+                        return '#';
+                    }
+                };
+
+                const resources = Array.isArray(data) ? data : (data.results || []);
+                if (!resources.length) {
+                    throw new Error('Invalid response format: missing or invalid results');
+                }
+
+                const grouped = resources.reduce((acc, resource) => {
+                    if (!acc[resource.source]) acc[resource.source] = [];
+                    acc[resource.source].push(resource);
+                    return acc;
+                }, {});
+
+                materialsBox.innerHTML = `
+                    <div class="search-container">
+                        <input type="text" id="materials-search" placeholder="Search for topics (e.g., Python, AI)..." value="${topic}">
+                        <button onclick="searchMaterials()" class="cta-button">Search</button>
+                    </div>
+                    <div class="filter-selection">
+                        <h3>Select Study Material Type</h3>
+                        <button class="filter-btn ${filter === 'all' ? 'active' : ''}" data-filter="all">All</button>
+                        <button class="filter-btn ${filter === 'book' ? 'active' : ''}" data-filter="book">Books</button>
+                        <button class="filter-btn ${filter === 'article' ? 'active' : ''}" data-filter="article">Articles</button>
+                        <button class="filter-btn ${filter === 'course' ? 'active' : ''}" data-filter="course">Courses</button>
+                        <button class="filter-btn ${filter === 'video' ? 'active' : ''}" data-filter="video">Videos</button>
+                    </div>
+                    <h3>Recommended Resources for "${topic}"</h3>
+                    ${Object.entries(grouped).map(([source, resources]) => `
+                        <h4>${source}</h4>
+                        ${resources.map(resource => `
+                            <div class="search-result ${resource.type}">
+                                <span class="material-type">${resource.type.charAt(0).toUpperCase() + resource.type.slice(1)}</span>
+                                <h4>${resource.title}</h4>
+                                <p>${resource.description || 'No description available'}${resource.duration ? ` - Duration: ${resource.duration}` : ''}</p>
+                                <div class="button-container">
+                                    <a href="${formatUrl(resource.url)}" target="_blank" class="cta-button">View Resource</a>
+                                    <button class="cta-button learn-more-btn" onclick="getStudyDetails(this, '${resource.title.replace(/'/g, "\\'")}')">Learn More</button>
+                                </div>
+                                <div class="learn-more-content" style="display: none;"></div>
+                            </div>
+                        `).join('')}
+                    `).join('') || '<div class="placeholder-message">No resources found.</div>'}
+                `;
+                initializeFilterButtons();
+            } catch (error) {
+                console.error('Error searching materials:', error);
+                materialsBox.innerHTML = `<div class="placeholder-message">Error: ${error.message}</div>`;
+            }
+        }
+
+        function initializeFilterButtons() {
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                    btn.classList.add('active');
+                    const topic = document.getElementById('materials-search').value.trim();
+                    if (topic) {
+                        searchMaterials();
+                    }
+                });
+            });
+        }
+
+        // Initialize filter buttons on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeFilterButtons();
+        });
+    </script>
+</body>
+</html>
+<!-- study-materials.html -->

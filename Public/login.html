@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - YEDU</title>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        .auth-container { width:100%; max-width:400px; text-align:center; }
+        .auth-inner { background:#000; padding:2rem; border-radius:12px; border:1px solid rgba(255,255,255,0.1); }
+        .auth-inner h2 { font-size:1.75rem; font-weight:600; color:var(--accent); margin-bottom:1.5rem; }
+        form { display:flex; flex-direction:column; gap:1rem; }
+        input[type="text"], input[type="password"] {
+            padding:0.75rem; font-size:1rem; border:1px solid rgba(255,255,255,0.2);
+            border-radius:8px; background:rgba(255,255,255,0.05); color:#fff; outline:none; transition:border-color 0.3s;
+        }
+        input[type="text"]:focus, input[type="password"]:focus { border-color:var(--accent); }
+        button[type="submit"] {
+            padding:0.9rem; background:var(--accent); color:#fff;
+            border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; transition:all 0.3s;
+        }
+        button[type="submit"]:hover { transform:translateY(-2px); box-shadow:0 5px 15px rgba(201,119,77,0.3); }
+        .auth-inner p { margin-top:1rem; color:var(--text-dim); font-size:0.95rem; }
+        .auth-inner a { color:var(--accent); text-decoration:none; font-weight:500; }
+        .auth-inner a:hover { text-decoration:underline; }
+        .back-button {
+            margin-top:1rem; display:inline-block; padding:0.6rem 1.2rem;
+            background:rgba(255,255,255,0.05); color:rgba(255,255,255,0.8);
+            border:1px solid rgba(255,255,255,0.2); border-radius:8px; text-decoration:none;
+            font-size:0.95rem; transition:all 0.3s;
+        }
+        .back-button:hover { background:rgba(255,255,255,0.1); color:#fff; }
+        @media (max-width:768px) { .auth-inner { padding:1.5rem; } }
+        @media (max-width:480px) { .auth-inner { padding:1rem; } input,button { font-size:0.9rem; } }
+    </style>
+</head>
+<body>
+    <nav class="topnav">
+        <a href="index.html" class="logo">YEDU</a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="learning-path.html">Learning Path</a>
+            <a href="study-materials.html">Study Materials</a>
+            <a href="career-guidance.html">Career Guidance</a>
+            <div class="dropdown">
+                <a href="#" class="dropbtn">Features ▾</a>
+                <div class="dropdown-content">
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                    <a href="1to1.html">1:1 Session</a>
+                    <a href="roadmap-search.html">Find Roadmap</a>
+                    <a href="roadmap-viewer.html">Roadmap Viewer</a>
+                    <a href="indexx.html">Career Game</a>
+                    <a href="admin-login.html">Admin</a>
+                </div>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span id="user-welcome" style="display:none;"></span>
+            <a href="login.html" id="login-btn">Login</a>
+            <a href="signup.html" id="signup-btn">Sign Up</a>
+            <button id="logout-btn" style="display:none;">Logout</button>
+        </div>
+        <button class="mobile-menu">&#9776;</button>
+    </nav>
+    <div class="mobile-nav">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="learning-path.html">Learning Path</a>
+        <a href="study-materials.html">Study Materials</a>
+        <a href="career-guidance.html">Career Guidance</a>
+        <a href="youtube-summarizer.html">YouTube Summarizer</a>
+        <a href="faqs.html">Take a Quiz</a>
+        <a href="1to1.html">1:1 Session</a>
+        <a href="roadmap-search.html">Find Roadmap</a>
+        <a href="roadmap-viewer.html">Roadmap Viewer</a>
+        <a href="indexx.html">Career Game</a>
+        <hr style="border-color:rgba(255,255,255,0.1);margin:0.5rem 0;">
+        <a href="login.html">Login</a>
+        <a href="signup.html">Sign Up</a>
+    </div>
+
+    <main style="display:flex;justify-content:center;align-items:center;min-height:calc(100vh - 72px);">
+        <div class="auth-container">
+            <div class="auth-inner">
+                <h2>Login</h2>
+                <form id="login-form">
+                    <input type="text" id="login-username" placeholder="Username" required>
+                    <input type="password" id="login-password" placeholder="Password" required>
+                    <button type="submit">Login</button>
+                </form>
+                <p>Don't have an account? <a href="signup.html">Sign Up</a></p>
+                <a href="index.html" class="back-button">Back to Home</a>
+            </div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">YEDU</a>
+                <p>Your AI-powered learning mentor. Personalized paths, smart resources, career guidance.</p>
+            </div>
+            <div class="footer-links">
+                <div>
+                    <h4>Learn</h4>
+                    <a href="learning-path.html">Learning Path</a>
+                    <a href="study-materials.html">Study Materials</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                </div>
+                <div>
+                    <h4>Tools</h4>
+                    <a href="career-guidance.html">Career Guidance</a>
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="roadmap-search.html">Roadmaps</a>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                    <a href="dashboard.html">Dashboard</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 YEDU. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('login-username').value;
+            const password = document.getElementById('login-password').value;
+            const response = await fetch('/login', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ username, password })
+            });
+            const result = await response.json();
+            if (result.success) {
+                localStorage.setItem('username', username);
+                window.location.href = '/index.html';
+            } else {
+                alert(result.message);
+            }
+        });
+    </script>
+</body>
+</html>
+<!-- login.html -->

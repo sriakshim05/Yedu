@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Virtual Mentor - Learning Path</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/learning-path.css">
+    <style>
+        .lp-layout {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 1.5rem;
+            align-items: start;
+        }
+
+        .lp-layout.conversation-active {
+            grid-template-columns: 1.1fr 0.9fr;
+        }
+
+        .wizard-container {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+        }
+
+        .wizard-header {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            padding-bottom: 1.25rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .wizard-header h2 {
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        .wizard-steps {
+            display: flex;
+            gap: 0;
+            margin-bottom: 2rem;
+            position: relative;
+            counter-reset: step;
+        }
+
+        .wizard-steps::before {
+            content: '';
+            position: absolute;
+            top: 16px;
+            left: 24px;
+            right: 24px;
+            height: 2px;
+            background: var(--border);
+            z-index: 0;
+        }
+
+        .wizard-step-indicator {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.5rem;
+            z-index: 1;
+            position: relative;
+        }
+
+        .wizard-step-indicator .dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--surface);
+            border: 2px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--text-dim);
+            transition: all 0.3s ease;
+        }
+
+        .wizard-step-indicator.active .dot {
+            background: var(--purple);
+            border-color: var(--purple);
+            color: #fff;
+            box-shadow: 0 0 0 4px var(--purple-subtle);
+        }
+
+        .wizard-step-indicator.completed .dot {
+            background: var(--purple);
+            border-color: var(--purple);
+            color: #fff;
+        }
+
+        .wizard-step-indicator .label {
+            font-size: 0.75rem;
+            color: var(--text-dim);
+            font-weight: 500;
+            text-align: center;
+            transition: color 0.3s;
+        }
+
+        .wizard-step-indicator.active .label {
+            color: var(--purple-light);
+        }
+
+        .wizard-step-indicator.completed .label {
+            color: var(--text-muted);
+        }
+
+        .wizard-step {
+            display: none;
+            animation: fadeUp 0.35s ease;
+        }
+
+        .wizard-step.active {
+            display: block;
+        }
+
+        .wizard-step h3 {
+            font-size: 1.1rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .wizard-step p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 1.25rem;
+        }
+
+        .skill-grid, .time-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .skill-card, .time-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .skill-card:hover, .time-card:hover {
+            border-color: var(--border-light);
+            background: var(--hover);
+            transform: translateY(-2px);
+        }
+
+        .skill-card.selected, .time-card.selected {
+            border-color: var(--purple);
+            background: var(--purple-subtle);
+            box-shadow: 0 0 0 1px var(--purple);
+        }
+
+        .skill-card h4, .time-card h4 {
+            font-size: 0.95rem;
+            margin-bottom: 0.35rem;
+        }
+
+        .skill-card p, .time-card p {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            margin: 0;
+        }
+
+        #learning-goal {
+            margin-bottom: 1rem;
+        }
+
+        .suggestions {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .suggestions h4 {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-dim);
+            margin-bottom: 0.5rem;
+        }
+
+        .suggestions ul {
+            list-style: none;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+        }
+
+        .suggestions li {
+            padding: 0.4rem 0.9rem;
+            background: var(--purple-subtle);
+            border: 1px solid rgba(139,92,246,0.2);
+            border-radius: 100px;
+            color: var(--purple-light);
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .suggestions li:hover {
+            background: rgba(139,92,246,0.2);
+        }
+
+        .wizard-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 1.5rem;
+            padding-top: 1.25rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .wizard-actions .cta-button,
+        .wizard-actions .wizard-prev {
+            padding: 0.65rem 1.4rem;
+            font-size: 0.875rem;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.2s;
+            font-family: var(--font-body);
+        }
+
+        .wizard-actions .wizard-prev {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+        }
+
+        .wizard-actions .wizard-prev:hover {
+            border-color: var(--border-light);
+            color: #fff;
+        }
+
+        .path-preview {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .path-preview p {
+            font-size: 0.9rem;
+            margin: 0.35rem 0;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .path-preview p strong {
+            color: var(--text-muted);
+            min-width: 60px;
+        }
+
+        .path-preview .value {
+            color: var(--purple-light);
+        }
+
+        /* Chat panel */
+        .chat-panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            min-height: 400px;
+        }
+
+        .chat-panel-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .chat-panel-header h3 {
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .chat-panel-header .status {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #22c55e;
+            margin-left: auto;
+        }
+
+        .chat-output {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0.75rem;
+            background: var(--surface);
+            border-radius: var(--radius-sm);
+            margin-bottom: 0.75rem;
+            min-height: 200px;
+            max-height: 400px;
+        }
+
+        .chat-message {
+            margin-bottom: 0.75rem;
+            max-width: 88%;
+            padding: 0.7rem 0.9rem;
+            border-radius: var(--radius);
+            font-size: 0.85rem;
+            line-height: 1.5;
+            animation: fadeUp 0.2s ease;
+        }
+
+        .chat-message:last-child {
+            margin-bottom: 0;
+        }
+
+        .chat-message.user {
+            margin-left: auto;
+            background: var(--purple);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+
+        .chat-message.bot {
+            margin-right: auto;
+            background: var(--surface);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-message.bot p {
+            margin: 0;
+            white-space: pre-line;
+        }
+
+        .chat-message.user p {
+            margin: 0;
+        }
+
+        .chat-input-row {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        #learning-chat-input {
+            flex: 1;
+        }
+
+        .chat-input-row .cta-button {
+            white-space: nowrap;
+        }
+
+        /* Output section */
+        .lp-output {
+            margin-top: 1.5rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            padding: 2rem;
+        }
+
+        .lp-output h3 {
+            margin-bottom: 1rem;
+        }
+
+        .lp-output ul {
+            list-style: none;
+        }
+
+        .lp-output > ul > li {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+            border-left: 3px solid var(--purple);
+        }
+
+        .lp-output > ul > li > ul {
+            margin-top: 0.75rem;
+            padding-left: 0.5rem;
+        }
+
+        .lp-output > ul > li > ul > li {
+            padding: 0.6rem 0.75rem;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .lp-output > ul > li > ul > li:last-child {
+            border-bottom: none;
+        }
+
+        .lp-output > ul > li > ul > li strong {
+            flex: 1;
+            font-size: 0.9rem;
+        }
+
+        .subtopic-btn {
+            padding: 0.3rem 0.7rem;
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: var(--font-body);
+        }
+
+        .subtopic-btn:hover {
+            border-color: var(--purple);
+            color: var(--purple-light);
+        }
+
+        .step-checkbox, .subtopic-checkbox {
+            width: auto;
+            margin-right: 0.5rem;
+            accent-color: var(--purple);
+        }
+
+        #results-section {
+            margin-top: 1rem;
+            padding: 1rem;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+        }
+
+        #results-section h5 {
+            font-size: 0.9rem;
+            margin-bottom: 0.5rem;
+        }
+
+        #results-section h6 {
+            font-size: 0.85rem;
+            margin: 0.5rem 0 0.25rem;
+            color: var(--text-muted);
+        }
+
+        #results-section a {
+            color: var(--purple-light);
+        }
+
+        .mindmap-section {
+            margin-top: 1.5rem;
+        }
+
+        .mindmap-section h3 {
+            margin-bottom: 1rem;
+        }
+
+        #mindmap {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+        }
+
+        @media (max-width: 900px) {
+            .lp-layout,
+            .lp-layout.conversation-active {
+                grid-template-columns: 1fr;
+            }
+            .skill-grid, .time-grid {
+                grid-template-columns: 1fr;
+            }
+            .wizard-container { padding: 1.25rem; }
+            .chat-panel { min-height: 300px; }
+        }
+    </style>
+    <script src="/js/d3.min.js"></script>
+</head>
+<body>
+    <nav class="topnav">
+        <a href="index.html" class="logo">YEDU</a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="learning-path.html" class="active">Learning Path</a>
+            <a href="study-materials.html">Study Materials</a>
+            <a href="career-guidance.html">Career Guidance</a>
+            <div class="dropdown">
+                <a href="#" class="dropbtn">Features ▾</a>
+                <div class="dropdown-content">
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                    <a href="1to1.html">1:1 Session</a>
+                    <a href="roadmap-search.html">Find Roadmap</a>
+                    <a href="roadmap-viewer.html">Roadmap Viewer</a>
+                    <a href="indexx.html">Career Game</a>
+                    <a href="admin-login.html">Admin</a>
+                </div>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span id="user-welcome" style="display:none;"></span>
+            <a href="login.html" id="login-btn">Login</a>
+            <a href="signup.html" id="signup-btn">Sign Up</a>
+            <button id="logout-btn" style="display:none;">Logout</button>
+        </div>
+        <button class="mobile-menu">&#9776;</button>
+    </nav>
+    <div class="mobile-nav">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="learning-path.html" class="active">Learning Path</a>
+        <a href="study-materials.html">Study Materials</a>
+        <a href="career-guidance.html">Career Guidance</a>
+        <a href="youtube-summarizer.html">YouTube Summarizer</a>
+        <a href="faqs.html">Take a Quiz</a>
+        <a href="1to1.html">1:1 Session</a>
+        <a href="roadmap-search.html">Find Roadmap</a>
+        <a href="roadmap-viewer.html">Roadmap Viewer</a>
+        <a href="indexx.html">Career Game</a>
+        <hr style="border-color:rgba(255,255,255,0.1);margin:0.5rem 0;">
+        <a href="login.html">Login</a>
+        <a href="signup.html">Sign Up</a>
+    </div>
+
+    <main>
+        <div class="lp-layout learning-path-container" id="lp-layout">
+            <!-- Wizard -->
+            <div class="wizard-container">
+                <div class="wizard-header">
+                    <h2>Create Learning Path</h2>
+                </div>
+                <div class="wizard-steps">
+                    <div class="wizard-step-indicator active" data-step="1">
+                        <div class="dot">1</div>
+                        <span class="label">Skill Level</span>
+                    </div>
+                    <div class="wizard-step-indicator" data-step="2">
+                        <div class="dot">2</div>
+                        <span class="label">Learning Goal</span>
+                    </div>
+                    <div class="wizard-step-indicator" data-step="3">
+                        <div class="dot">3</div>
+                        <span class="label">Time</span>
+                    </div>
+                    <div class="wizard-step-indicator" data-step="4">
+                        <div class="dot">4</div>
+                        <span class="label">Preview</span>
+                    </div>
+                </div>
+
+                <form>
+                    <div class="wizard-step active" id="step-1">
+                        <h3>What's your current level?</h3>
+                        <p>Select the option that best matches your experience.</p>
+                        <div class="skill-grid">
+                            <div class="skill-card" data-value="beginner">
+                                <h4>Beginner</h4>
+                                <p>New to the topic, starting from basics</p>
+                            </div>
+                            <div class="skill-card" data-value="intermediate">
+                                <h4>Intermediate</h4>
+                                <p>Some experience, ready for deeper concepts</p>
+                            </div>
+                            <div class="skill-card" data-value="advanced">
+                                <h4>Advanced</h4>
+                                <p>Expert level, focus on specialization</p>
+                            </div>
+                        </div>
+                        <div class="wizard-actions">
+                            <button type="button" class="cta-button wizard-next">Next Step</button>
+                        </div>
+                    </div>
+
+                    <div class="wizard-step" id="step-2">
+                        <h3>What do you want to learn?</h3>
+                        <p>Type a topic or choose from suggestions below.</p>
+                        <input type="text" id="learning-goal" placeholder="e.g. Web Development, Data Science, Machine Learning">
+                        <div id="ai-suggestions" class="suggestions" style="display:none;">
+                            <h4>Suggestions</h4>
+                            <ul id="suggestions-list">
+                                <li>Web Development</li>
+                                <li>Data Science</li>
+                                <li>Machine Learning</li>
+                                <li>Mobile Apps</li>
+                                <li>DevOps</li>
+                            </ul>
+                        </div>
+                        <div class="wizard-actions">
+                            <button type="button" class="wizard-prev">Back</button>
+                            <button type="button" class="cta-button wizard-next">Next Step</button>
+                        </div>
+                    </div>
+
+                    <div class="wizard-step" id="step-3">
+                        <h3>Weekly time commitment</h3>
+                        <p>How many hours can you dedicate per week?</p>
+                        <div class="time-grid">
+                            <div class="time-card" data-value="1-5">
+                                <h4>1-5 hrs</h4>
+                                <p>Casual learning pace</p>
+                            </div>
+                            <div class="time-card" data-value="5-10">
+                                <h4>5-10 hrs</h4>
+                                <p>Dedicated weekly effort</p>
+                            </div>
+                            <div class="time-card" data-value="10+">
+                                <h4>10+ hrs</h4>
+                                <p>Intensive schedule</p>
+                            </div>
+                        </div>
+                        <div class="wizard-actions">
+                            <button type="button" class="wizard-prev">Back</button>
+                            <button type="button" class="cta-button wizard-next">Next Step</button>
+                        </div>
+                    </div>
+
+                    <div class="wizard-step" id="step-4">
+                        <h3>Review your path</h3>
+                        <p>Check your selections before generating.</p>
+                        <div class="path-preview">
+                            <p><strong>Skill</strong> <span class="value" id="preview-skill">Not selected</span></p>
+                            <p><strong>Goal</strong> <span class="value" id="preview-goal">Not entered</span></p>
+                            <p><strong>Time</strong> <span class="value" id="preview-time">Not selected</span></p>
+                        </div>
+                        <div class="wizard-actions">
+                            <button type="button" class="wizard-prev">Back</button>
+                            <button type="submit" id="generate-btn" class="cta-button">Generate Path</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Chat -->
+            <div class="chat-panel chat-container">
+                <div class="chat-panel-header">
+                    <h3>Learning Chat</h3>
+                    <div class="status" title="Online"></div>
+                </div>
+                <div class="chat-output" id="learning-chat-output">
+                    <div class="chat-message bot">
+                        <p>Generate a learning path using the wizard, then discuss it here.</p>
+                    </div>
+                </div>
+                <div class="chat-input-row">
+                    <input type="text" id="learning-chat-input" placeholder="Ask about your learning path..." autocomplete="off">
+                    <button id="send-chat-btn" class="cta-button">Send</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Output -->
+        <div class="lp-output" id="learning-path-output">
+            <h3>Your Learning Path</h3>
+            <p style="color:var(--text-muted);font-size:0.9rem;">Complete the wizard to generate your personalized learning path.</p>
+        </div>
+
+        <!-- Mind Map -->
+        <div class="mindmap-section" id="mindmap-section" style="display:none;">
+            <h3>Learning Path Mind Map</h3>
+            <div id="mindmap" style="width:100%;height:500px;"></div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        let learningPathData = null;
+        let currentStep = 1;
+        let selectedSkill = '';
+        let learningGoal = '';
+        let selectedTime = '';
+
+        // Step indicators
+        const steps = document.querySelectorAll('.wizard-step');
+        const indicators = document.querySelectorAll('.wizard-step-indicator');
+
+        function updateWizard() {
+            steps.forEach((s, i) => s.classList.toggle('active', i + 1 === currentStep));
+            indicators.forEach((ind, i) => {
+                const idx = i + 1;
+                ind.classList.toggle('active', idx === currentStep);
+                ind.classList.toggle('completed', idx < currentStep);
+            });
+            updatePreview();
+        }
+
+        function updatePreview() {
+            if (currentStep === 4) {
+                document.getElementById('preview-skill').textContent = selectedSkill || 'Not selected';
+                document.getElementById('preview-goal').textContent = learningGoal || 'Not entered';
+                document.getElementById('preview-time').textContent = selectedTime || 'Not selected';
+            }
+        }
+
+        // Skill selection
+        document.querySelectorAll('.skill-card').forEach(c => {
+            c.addEventListener('click', () => {
+                document.querySelectorAll('.skill-card').forEach(x => x.classList.remove('selected'));
+                c.classList.add('selected');
+                selectedSkill = c.dataset.value;
+                updatePreview();
+            });
+        });
+
+        // Time selection
+        document.querySelectorAll('.time-card').forEach(c => {
+            c.addEventListener('click', () => {
+                document.querySelectorAll('.time-card').forEach(x => x.classList.remove('selected'));
+                c.classList.add('selected');
+                selectedTime = c.dataset.value;
+                updatePreview();
+            });
+        });
+
+        // Goal input
+        document.getElementById('learning-goal').addEventListener('input', (e) => {
+            learningGoal = e.target.value.trim();
+            updatePreview();
+        });
+
+        // Suggestion click
+        document.getElementById('suggestions-list')?.addEventListener('click', (e) => {
+            if (e.target.tagName === 'LI') {
+                document.getElementById('learning-goal').value = e.target.textContent;
+                learningGoal = e.target.textContent;
+                updatePreview();
+            }
+        });
+
+        // Navigation
+        document.querySelectorAll('.wizard-next').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (currentStep === 1 && !selectedSkill) { alert('Please select a skill level.'); return; }
+                if (currentStep === 2 && !learningGoal) { alert('Please enter a learning goal.'); return; }
+                if (currentStep === 3 && !selectedTime) { alert('Please select a time commitment.'); return; }
+                if (currentStep < 4) { currentStep++; updateWizard(); }
+            });
+        });
+
+        document.querySelectorAll('.wizard-prev').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (currentStep > 1) { currentStep--; updateWizard(); }
+            });
+        });
+
+        // Generate
+        document.getElementById('generate-btn').addEventListener('click', async () => {
+            if (!selectedSkill || !learningGoal || !selectedTime) {
+                alert('Please complete all steps.');
+                return;
+            }
+
+            const output = document.getElementById('learning-path-output');
+            output.innerHTML = '<h3>Your Learning Path</h3><p style="color:var(--text-muted);">Generating your personalized path...</p>';
+
+            try {
+                const res = await fetch('/api/learning-paths', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ interest: learningGoal, skill: selectedSkill, time: selectedTime })
+                });
+                if (!res.ok) throw new Error('Failed to generate');
+                const data = await res.json();
+                learningPathData = data;
+                displayLearningPath(data);
+                document.getElementById('mindmap-section').style.display = 'none';
+            } catch (err) {
+                output.innerHTML = `<h3>Your Learning Path</h3><p style="color:#ef4444;">Error: ${err.message}</p>`;
+            }
+        });
+
+        // Display path
+        async function displayLearningPath(data) {
+            const output = document.getElementById('learning-path-output');
+            let progress = [];
+            try {
+                const res = await fetch(`/api/learning-paths/${data.id}/progress`);
+                if (res.ok) { const d = await res.json(); progress = d.completedSteps || []; }
+            } catch (_) {}
+
+            const isCompleted = (si, ti) => progress.some(p => p.stepIndex === si && p.subtopicIndex === ti);
+
+            output.innerHTML = `
+                <h3>Learning Path for ${data.interest}</h3>
+                <p style="color:var(--text-muted);font-size:0.85rem;margin-bottom:1.25rem;">${data.skill} &middot; ${data.time} hrs/week</p>
+                <div id="results-section" style="display:none;">
+                    <h5>Results</h5>
+                    <div id="results-content"></div>
+                </div>
+                <ul>
+                    ${data.path.map((step, si) => `
+                        <li>
+                            <label style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.5rem;">
+                                <input type="checkbox" class="step-checkbox" data-step="${si}" ${isCompleted(si, -1) ? 'checked' : ''}>
+                                <strong style="font-size:1rem;">${step.title}</strong>
+                            </label>
+                            <ul>${step.subtopics.map((sub, ti) => {
+                                const subName = typeof sub === 'object' ? (sub.name || sub.title || 'Topic') : sub;
+                                const subDesc = typeof sub === 'object' && sub.description ? `<br><small style="color:var(--text-dim);font-size:0.8rem;">${sub.description}</small>` : '';
+                                return `<li>
+                                    <label style="display:flex;align-items:center;gap:0.5rem;flex:1;">
+                                        <input type="checkbox" class="subtopic-checkbox" data-step="${si}" data-sub="${ti}" ${isCompleted(si, ti) ? 'checked' : ''}>
+                                        <strong>${subName}</strong>
+                                    </label>
+                                    ${subDesc}
+                                    <div style="display:flex;gap:0.35rem;flex-wrap:wrap;">
+                                        <button class="subtopic-btn" data-action="materials" data-topic="${subName}">Materials</button>
+                                        <button class="subtopic-btn" data-action="quiz" data-topic="${subName}">Quiz</button>
+                                        <button class="subtopic-btn" data-action="videos" data-topic="${subName}">Videos</button>
+                                        <button class="subtopic-btn" data-action="ai" data-topic="${subName}">Ask AI</button>
+                                    </div>
+                                </li>`;
+                            }).join('')}</ul>
+                        </li>
+                    `).join('')}
+                </ul>
+                <button class="cta-button" id="create-mindmap-btn" style="margin-top:1rem;">View Mind Map</button>
+            `;
+
+            // Re-bind events
+            document.querySelectorAll('.step-checkbox, .subtopic-checkbox').forEach(cb => {
+                cb.addEventListener('change', async (e) => {
+                    const si = parseInt(e.target.dataset.step);
+                    const ti = e.target.dataset.sub !== undefined ? parseInt(e.target.dataset.sub) : -1;
+                    if (e.target.checked) {
+                        try { await fetch(`/api/learning-paths/${data.id}/progress`, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({ stepIndex: si, subtopicIndex: ti })
+                        }); } catch(_) {}
+                    }
+                });
+            });
+
+            document.querySelectorAll('.subtopic-btn').forEach(btn => {
+                btn.addEventListener('click', async (e) => {
+                    const action = e.target.dataset.action;
+                    const topic = e.target.dataset.topic;
+                    const rs = document.getElementById('results-section');
+                    const rc = document.getElementById('results-content');
+                    rs.style.display = 'block';
+                    rc.innerHTML = '<p>Loading...</p>';
+
+                    try {
+                        if (action === 'materials' || action === 'videos') {
+                            const res = await fetch('/api/study-materials', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ topic, filter: 'all' })
+                            });
+                            const data = await res.json();
+                            const resources = Array.isArray(data) ? data : (data.results || []);
+                            const items = action === 'videos' ? resources.filter(r => r.type === 'video') : resources;
+                            rc.innerHTML = `<h6>${action === 'videos' ? 'Videos' : 'Resources'}</h6>
+                                <ul>${items.slice(0,5).map(r => `<li><a href="${r.url}" target="_blank">${r.title}</a></li>`).join('') || '<li style="color:var(--text-dim)">None found</li>'}</ul>`;
+                        } else if (action === 'quiz') {
+                            const res = await fetch('/api/quiz-generate', {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify({ topic })
+                            });
+                            const d = await res.json();
+                            if (d.success) {
+                                rc.innerHTML = `<h6>Quiz</h6><form id="quiz-form">
+                                    ${d.questions.map((q, i) => `<div style="margin-bottom:0.75rem;">
+                                        <p style="font-size:0.9rem;margin-bottom:0.35rem;">${i+1}. ${q.question}</p>
+                                        ${q.options.map((o, j) => `<label style="display:block;font-size:0.85rem;padding:0.2rem 0;">
+                                            <input type="radio" name="q${i}" value="${j}" style="width:auto;margin-right:0.35rem;">${o}
+                                        </label>`).join('')}
+                                    </div>`).join('')}
+                                    <button class="cta-button" type="submit">Submit</button>
+                                </form>`;
+                                document.getElementById('quiz-form')?.addEventListener('submit', async (ev) => {
+                                    ev.preventDefault();
+                                    const fd = new FormData(ev.target);
+                                    const answers = d.questions.map((q, i) => ({ selectedAnswer: parseInt(fd.get(`q${i}`)), correctAnswer: q.correct }));
+                                    try {
+                                        const r2 = await fetch('/api/submit-quiz', {
+                                            method: 'POST',
+                                            headers: { 'Content-Type': 'application/json' },
+                                            body: JSON.stringify({ answers, topic })
+                                        });
+                                        const rdata = await r2.json();
+                                        rc.innerHTML += `<p style="margin-top:0.75rem;color:var(--purple-light);">Score: ${rdata.result.correctAnswers}/${rdata.result.totalQuestions}</p>`;
+                                    } catch(_) { rc.innerHTML += '<p style="color:#ef4444;">Error submitting quiz.</p>'; }
+                                });
+                            } else {
+                                rc.innerHTML = '<p>Failed to generate quiz.</p>';
+                            }
+                        } else if (action === 'ai') {
+                            const inp = document.getElementById('learning-chat-input');
+                            if (inp) { inp.value = `Tell me more about ${topic}`; sendLearningMessage(); }
+                        }
+                    } catch(_) { rc.innerHTML = '<p>Error loading results.</p>'; }
+                });
+            });
+
+            document.getElementById('create-mindmap-btn')?.addEventListener('click', () => {
+                generateMindMap(learningPathData);
+                document.getElementById('mindmap-section').style.display = 'block';
+                document.getElementById('mindmap-section').scrollIntoView({ behavior: 'smooth' });
+            });
+        }
+
+        // Mind Map
+        function generateMindMap(data) {
+            const nodes = [{ id: 1, label: data.interest, level: 0 }];
+            const edges = [];
+            let id = 2;
+            data.path.forEach((step, si) => {
+                const stepId = id++;
+                nodes.push({ id: stepId, label: step.title, level: 1 });
+                edges.push({ from: 1, to: stepId });
+                step.subtopics.forEach(sub => {
+                    const subId = id++;
+                    const n = typeof sub === 'object' ? (sub.name || sub.title || 'Topic') : sub;
+                    nodes.push({ id: subId, label: n, level: 2 });
+                    edges.push({ from: stepId, to: subId });
+                });
+            });
+            renderMindMap(nodes, edges);
+        }
+
+        function renderMindMap(nodes, edges) {
+            d3.select("#mindmap").selectAll("*").remove();
+            const w = document.getElementById('mindmap').clientWidth || 800;
+            const h = 500;
+            const svg = d3.select("#mindmap").append("svg").attr("width", "100%").attr("height", h)
+                .call(d3.zoom().on("zoom", (ev) => g.attr("transform", ev.transform))).append("g");
+            const g = svg.append("g");
+
+            const root = d3.stratify().id(d => d.id).parentId(d => edges.find(e => e.to === d.id)?.from)(nodes);
+            let treeData = d3.tree().size([h - 100, w - 200])(root);
+
+            treeData.each(d => { if (d.depth === 2) { d._children = d.children; d.children = null; } });
+
+            function update() {
+                g.selectAll(".link").remove();
+                g.selectAll(".node").remove();
+                g.selectAll(".link").data(treeData.links()).enter().append("path")
+                    .attr("class", "link").attr("d", d3.linkHorizontal().x(d => d.y).y(d => d.x))
+                    .attr("stroke", "rgba(255,255,255,0.15)").attr("stroke-width", 1.5).attr("fill", "none");
+                const node = g.selectAll(".node").data(treeData.descendants()).enter().append("g")
+                    .attr("class", "node").attr("transform", d => `translate(${d.y},${d.x})`)
+                    .on("click", (ev, d) => {
+                        if (d.depth === 1) {
+                            if (d.children) { d._children = d.children; d.children = null; }
+                            else { d.children = d._children; d._children = null; }
+                            treeData = d3.tree().size([h - 100, w - 200])(root);
+                            update();
+                        }
+                    });
+                node.append("rect").attr("width", d => Math.min(d.data.label.length * 8 + 20, 160)).attr("height", 28)
+                    .attr("x", d => -(Math.min(d.data.label.length * 8 + 20, 160)) / 2).attr("y", -14)
+                    .attr("rx", 6).attr("ry", 6)
+                    .attr("fill", d => d.depth === 0 ? "var(--purple)" : d.depth === 1 ? "#6d28d9" : "var(--surface)")
+                    .attr("stroke", "var(--border)").attr("stroke-width", 1);
+                node.append("text").attr("dy", "0.35em").attr("text-anchor", "middle")
+                    .text(d => d.data.label.length > 22 ? d.data.label.slice(0, 19) + "..." : d.data.label)
+                    .attr("fill", "#fff").attr("font-size", "12px").attr("font-family", "var(--font-body)");
+            }
+            update();
+        }
+
+        // Chat send button
+        document.getElementById('send-chat-btn')?.addEventListener('click', sendLearningMessage);
+        document.getElementById('learning-chat-input')?.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') sendLearningMessage();
+        });
+    </script>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">YEDU</a>
+                <p>Your AI-powered learning mentor. Personalized paths, smart resources, career guidance.</p>
+            </div>
+            <div class="footer-links">
+                <div>
+                    <h4>Learn</h4>
+                    <a href="learning-path.html">Learning Path</a>
+                    <a href="study-materials.html">Study Materials</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                </div>
+                <div>
+                    <h4>Tools</h4>
+                    <a href="career-guidance.html">Career Guidance</a>
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="roadmap-search.html">Roadmaps</a>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                    <a href="dashboard.html">Dashboard</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 YEDU. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
+<!-- learning-path.html -->

@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Summarizer - YEDU</title>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        .summarizer-container { background:var(--surface); padding:2rem; border-radius:12px; border:1px solid rgba(255,255,255,0.1); width:100%; max-width:600px; }
+        .input-container { display:flex; gap:1rem; margin-bottom:1.5rem; }
+        #youtube-link { flex:1; padding:0.75rem; font-size:1rem; border:1px solid rgba(255,255,255,0.2); border-radius:8px; background:var(--input-bg); color:#fff; outline:none; transition:border-color 0.3s; }
+        #youtube-link:focus { border-color:var(--accent); }
+        #summary-output { margin-top:1.5rem; padding:1rem; border-left:4px solid var(--accent); background:var(--surface); border-radius:8px; display:none; }
+        #summary-output h4 { margin:0 0 0.5rem; color:var(--accent); }
+        #summary-output p { margin:0.5rem 0; color:rgba(255,255,255,0.8); }
+        main p { color:rgba(255,255,255,0.6); margin-bottom:1rem; }
+        @media (max-width:768px) { .summarizer-container { padding:1.5rem; } }
+        @media (max-width:480px) { .summarizer-container { padding:1rem; } #youtube-link, button { font-size:0.9rem; } }
+    </style>
+</head>
+<body>
+    <nav class="topnav">
+        <a href="index.html" class="logo">YEDU</a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="learning-path.html">Learning Path</a>
+            <a href="study-materials.html">Study Materials</a>
+            <a href="career-guidance.html">Career Guidance</a>
+            <div class="dropdown">
+                <a href="#" class="dropbtn">Features ▾</a>
+                <div class="dropdown-content">
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                    <a href="1to1.html">1:1 Session</a>
+                    <a href="roadmap-search.html">Find Roadmap</a>
+                    <a href="roadmap-viewer.html">Roadmap Viewer</a>
+                    <a href="indexx.html">Career Game</a>
+                    <a href="admin-login.html">Admin</a>
+                </div>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span id="user-welcome" style="display:none;"></span>
+            <a href="login.html" id="login-btn">Login</a>
+            <a href="signup.html" id="signup-btn">Sign Up</a>
+            <button id="logout-btn" style="display:none;">Logout</button>
+        </div>
+        <button class="mobile-menu">&#9776;</button>
+    </nav>
+    <div class="mobile-nav">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="learning-path.html">Learning Path</a>
+        <a href="study-materials.html">Study Materials</a>
+        <a href="career-guidance.html">Career Guidance</a>
+        <a href="youtube-summarizer.html">YouTube Summarizer</a>
+        <a href="faqs.html">Take a Quiz</a>
+        <a href="1to1.html">1:1 Session</a>
+        <a href="roadmap-search.html">Find Roadmap</a>
+        <a href="roadmap-viewer.html">Roadmap Viewer</a>
+        <a href="indexx.html">Career Game</a>
+        <hr style="border-color:rgba(255,255,255,0.1);margin:0.5rem 0;">
+        <a href="login.html">Login</a>
+        <a href="signup.html">Sign Up</a>
+    </div>
+
+    <main style="display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:calc(100vh - 72px);">
+        <h2 style="margin-bottom:0.5rem;">YouTube Video Summarizer</h2>
+        <p>Paste a link to get a quick AI summary.</p>
+        <div class="summarizer-container">
+            <div class="input-container">
+                <input type="text" id="youtube-link" placeholder="Enter YouTube URL...">
+                <button class="cta-button" onclick="summarizeVideo()">Summarize</button>
+            </div>
+            <div id="summary-output"></div>
+        </div>
+    </main>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">YEDU</a>
+                <p>Your AI-powered learning mentor. Personalized paths, smart resources, career guidance.</p>
+            </div>
+            <div class="footer-links">
+                <div>
+                    <h4>Learn</h4>
+                    <a href="learning-path.html">Learning Path</a>
+                    <a href="study-materials.html">Study Materials</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                </div>
+                <div>
+                    <h4>Tools</h4>
+                    <a href="career-guidance.html">Career Guidance</a>
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="roadmap-search.html">Roadmaps</a>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                    <a href="dashboard.html">Dashboard</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 YEDU. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        async function summarizeVideo() {
+            const link = document.getElementById('youtube-link')?.value.trim();
+            const out = document.getElementById('summary-output');
+            if (!link || !out) return;
+            out.style.display = 'block';
+            out.innerHTML = '<p>Generating summary...</p>';
+            try {
+                const res = await fetch('/api/youtube-summarizer', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ youtubeLink: link })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    out.innerHTML = `<h4>${data.title}</h4><p><strong>Channel:</strong> ${data.channel}</p><p><strong>Summary:</strong> ${data.summary}</p><a href="${data.link}" target="_blank" class="cta-button" style="margin-top:1rem;display:inline-block;">Watch Video</a>`;
+                } else {
+                    out.innerHTML = `<p>Error: ${data.message}</p>`;
+                }
+            } catch (e) {
+                out.innerHTML = `<p>Error: ${e.message}</p>`;
+            }
+        }
+    </script>
+</body>
+</html>
+<!-- youtube-summarizer.html -->

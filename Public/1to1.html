@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Mentor - 1:1 Session</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        .container { max-width:1200px; margin:2rem auto; padding:0 1rem; text-align:center; }
+        #one-to-one-session h1 { margin-bottom:1.5rem; }
+        #jitsi-meet-container { width:100%; height:600px; border-radius:10px; overflow:hidden; }
+        #start-session-btn { margin-top:1rem; }
+        @media (max-width:768px) { #jitsi-meet-container { height:400px; } }
+    </style>
+</head>
+<body>
+    <nav class="topnav">
+        <a href="index.html" class="logo">YEDU</a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="learning-path.html">Learning Path</a>
+            <a href="study-materials.html">Study Materials</a>
+            <a href="career-guidance.html">Career Guidance</a>
+            <div class="dropdown">
+                <a href="#" class="dropbtn">Features ▾</a>
+                <div class="dropdown-content">
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                    <a href="1to1.html">1:1 Session</a>
+                    <a href="roadmap-search.html">Find Roadmap</a>
+                    <a href="roadmap-viewer.html">Roadmap Viewer</a>
+                    <a href="indexx.html">Career Game</a>
+                    <a href="admin-login.html">Admin</a>
+                </div>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span id="user-welcome" style="display:none;"></span>
+            <a href="login.html" id="login-btn">Login</a>
+            <a href="signup.html" id="signup-btn">Sign Up</a>
+            <button id="logout-btn" style="display:none;">Logout</button>
+        </div>
+        <button class="mobile-menu">&#9776;</button>
+    </nav>
+    <div class="mobile-nav">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="learning-path.html">Learning Path</a>
+        <a href="study-materials.html">Study Materials</a>
+        <a href="career-guidance.html">Career Guidance</a>
+        <a href="youtube-summarizer.html">YouTube Summarizer</a>
+        <a href="faqs.html">Take a Quiz</a>
+        <a href="1to1.html">1:1 Session</a>
+        <a href="roadmap-search.html">Find Roadmap</a>
+        <a href="roadmap-viewer.html">Roadmap Viewer</a>
+        <a href="indexx.html">Career Game</a>
+        <hr style="border-color:rgba(255,255,255,0.1);margin:0.5rem 0;">
+        <a href="login.html">Login</a>
+        <a href="signup.html">Sign Up</a>
+    </div>
+
+    <section id="one-to-one-session" class="container"><br>
+        <h1>1:1 Interaction Session</h1>
+        <div id="jitsi-meet-container"></div>
+        <button id="start-session-btn" class="auth-btn">Start 1:1 Session</button>
+    </section>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">YEDU</a>
+                <p>Your AI-powered learning mentor. Personalized paths, smart resources, career guidance.</p>
+            </div>
+            <div class="footer-links">
+                <div>
+                    <h4>Learn</h4>
+                    <a href="learning-path.html">Learning Path</a>
+                    <a href="study-materials.html">Study Materials</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                </div>
+                <div>
+                    <h4>Tools</h4>
+                    <a href="career-guidance.html">Career Guidance</a>
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="roadmap-search.html">Roadmaps</a>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                    <a href="dashboard.html">Dashboard</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 YEDU. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="https://meet.jit.si/external_api.js"></script>
+    <script>
+        function getElementOrWarn(id) {
+            const element = document.getElementById(id);
+            if (!element) console.warn(`Element with ID '${id}' not found`);
+            return element;
+        }
+
+        async function startOneToOneSession() {
+            const domain = 'meet.jit.si';
+            const roomName = `OneToOne_${Date.now()}`;
+            const username = localStorage.getItem('username') || 'Guest';
+            const container = getElementOrWarn('jitsi-meet-container');
+            if (!container) return;
+
+            try {
+                await fetch('/api/meeting-links', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ roomName }),
+                    credentials: 'include'
+                });
+            } catch (error) {
+                console.error('Error saving meeting link:', error);
+            }
+
+            const api = new JitsiMeetExternalAPI(domain, {
+                roomName,
+                width: '100%',
+                height: '100%',
+                parentNode: container,
+                userInfo: { displayName: username },
+                configOverwrite: {
+                    startWithAudioMuted: false,
+                    startWithVideoMuted: false,
+                    prejoinPageEnabled: false,
+                    disableTileView: true,
+                    maxFullResolutionParticipants: 2
+                },
+                interfaceConfigOverwrite: {
+                    TOOLBAR_BUTTONS: ['microphone', 'camera', 'chat', 'fullscreen', 'hangup'],
+                    SHOW_JITSI_WATERMARK: false,
+                    SHOW_BRAND_WATERMARK: false
+                }
+            });
+
+            api.addEventListener('participantJoined', () => {
+                if (api.getNumberOfParticipants() > 2) {
+                    api.executeCommand('hangup');
+                    alert('This is a 1:1 session. Only two participants are allowed.');
+                }
+            });
+
+            api.addEventListener('videoConferenceLeft', () => {
+                api.dispose();
+                container.innerHTML = '';
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const startBtn = getElementOrWarn('start-session-btn');
+            if (startBtn) {
+                startBtn.addEventListener('click', () => {
+                    const username = localStorage.getItem('username');
+                    if (!username) {
+                        alert('Please log in to start a 1:1 session.');
+                        window.location.href = '/login.html';
+                    } else {
+                        startOneToOneSession();
+                        startBtn.style.display = 'none';
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
+<!-- 1to1.html -->
+
+<!-- 1to1.html -->

@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - YEDU</title>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        body { background: #000; color: #fff; }
+        .container { max-width: 1200px; margin: 92px auto 2rem; padding: 0 1rem; }
+        h1 { text-align: center; color: #fff; margin-bottom: 1.5rem; }
+        .login-section, .meetings-section { 
+            background: #0a0a0a; 
+            padding: 2rem; 
+            border-radius: 10px; 
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        .login-section { display: block; margin-bottom: 2rem; }
+        .meetings-section { display: none; }
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; margin-bottom: 0.5rem; font-weight: 500; }
+        input { width: 100%; padding: 0.5rem; border: 1px solid rgba(255,255,255,0.1); border-radius: 5px; font-size: 1rem; background: var(--input-bg); color: #fff; }
+        .auth-btn {
+            padding: 0.5rem 1.5rem;
+            background: var(--purple);
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+        .auth-btn:hover { background: var(--purple-light); }
+        table { 
+            width: 100%; 
+            border-collapse: collapse; 
+            margin-top: 1rem; 
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid rgba(255,255,255,0.06); }
+        th { background: #0d0d0d; color: #fff; font-weight: 600; }
+        td a { color: var(--purple); text-decoration: none; }
+        td a:hover { text-decoration: underline; }
+        .join-btn { padding: 0.3rem 0.8rem; font-size: 0.9rem; }
+        #jitsi-container { 
+            margin-top: 2rem; 
+            width: 100%; 
+            height: 600px; 
+            border-radius: 10px; 
+            overflow: hidden; 
+            border: 1px solid rgba(255,255,255,0.08);
+        }
+    </style>
+</head>
+<body>
+    <nav class="topnav">
+        <a href="index.html" class="logo">YEDU</a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="learning-path.html">Learning Path</a>
+            <a href="study-materials.html">Study Materials</a>
+            <a href="career-guidance.html">Career Guidance</a>
+            <div class="dropdown">
+                <a href="#" class="dropbtn">Features ▾</a>
+                <div class="dropdown-content">
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                    <a href="1to1.html">1:1 Session</a>
+                    <a href="roadmap-search.html">Find Roadmap</a>
+                    <a href="roadmap-viewer.html">Roadmap Viewer</a>
+                    <a href="indexx.html">Career Game</a>
+                    <a href="admin-login.html">Admin</a>
+                </div>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span id="user-welcome" style="display:none;"></span>
+            <a href="login.html" id="login-btn">Login</a>
+            <a href="signup.html" id="signup-btn">Sign Up</a>
+            <button id="logout-btn" style="display:none;">Logout</button>
+        </div>
+        <button class="mobile-menu">&#9776;</button>
+    </nav>
+    <div class="mobile-nav">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="learning-path.html">Learning Path</a>
+        <a href="study-materials.html">Study Materials</a>
+        <a href="career-guidance.html">Career Guidance</a>
+        <a href="youtube-summarizer.html">YouTube Summarizer</a>
+        <a href="faqs.html">Take a Quiz</a>
+        <a href="1to1.html">1:1 Session</a>
+        <a href="roadmap-search.html">Find Roadmap</a>
+        <a href="roadmap-viewer.html">Roadmap Viewer</a>
+        <a href="indexx.html">Career Game</a>
+        <hr style="border-color:rgba(255,255,255,0.1);margin:0.5rem 0;">
+        <a href="login.html">Login</a>
+        <a href="signup.html">Sign Up</a>
+    </div>
+
+    <div class="container">
+        <h1>Admin Dashboard</h1>
+        <section class="login-section" id="login-section">
+            <form id="admin-login-form">
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <button type="submit" class="auth-btn">Login</button>
+            </form>
+            <p id="login-error" style="color: #FF6B6B; margin-top: 1rem; display: none;"></p>
+        </section>
+
+        <section class="meetings-section" id="meetings-section">
+            <h2>Current Meeting Links</h2>
+            <table id="meetings-table">
+                <thead>
+                    <tr>
+                        <th>User</th>
+                        <th>Room Name</th>
+                        <th>Meeting Link</th>
+                        <th>Created At</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody id="meetings-body"></tbody>
+            </table>
+            <div id="jitsi-container"></div>
+        </section>
+    </div>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">YEDU</a>
+                <p>Your AI-powered learning mentor. Personalized paths, smart resources, career guidance.</p>
+            </div>
+            <div class="footer-links">
+                <div>
+                    <h4>Learn</h4>
+                    <a href="learning-path.html">Learning Path</a>
+                    <a href="study-materials.html">Study Materials</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                </div>
+                <div>
+                    <h4>Tools</h4>
+                    <a href="career-guidance.html">Career Guidance</a>
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="roadmap-search.html">Roadmaps</a>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                    <a href="dashboard.html">Dashboard</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 YEDU. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="https://meet.jit.si/external_api.js"></script>
+    <script>
+        const loginSection = document.getElementById('login-section');
+        const meetingsSection = document.getElementById('meetings-section');
+        const loginForm = document.getElementById('admin-login-form');
+        const loginError = document.getElementById('login-error');
+        const meetingsBody = document.getElementById('meetings-body');
+        const jitsiContainer = document.getElementById('jitsi-container');
+
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            try {
+                const response = await fetch('/admin-login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+                const data = await response.json();
+
+                if (data.success) {
+                    loginSection.style.display = 'none';
+                    meetingsSection.style.display = 'block';
+                    fetchMeetingLinks();
+                } else {
+                    loginError.textContent = data.message || 'Login failed';
+                    loginError.style.display = 'block';
+                }
+            } catch (error) {
+                loginError.textContent = 'An error occurred during login';
+                loginError.style.display = 'block';
+                console.error('Login error:', error);
+            }
+        });
+
+        async function fetchMeetingLinks() {
+            try {
+                const response = await fetch('/api/admin/meeting-links', {
+                    credentials: 'include' // Include session cookies for authentication
+                });
+                if (!response.ok) throw new Error(`Failed to fetch meeting links: ${response.statusText}`);
+                const meetings = await response.json();
+
+                meetingsBody.innerHTML = '';
+                if (meetings.length === 0) {
+                    meetingsBody.innerHTML = '<tr><td colspan="5">No meetings found</td></tr>';
+                    return;
+                }
+
+                meetings.forEach(meeting => {
+                    const createdAt = new Date(meeting.createdAt).toLocaleString();
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${meeting.userId?.username || 'Unknown'}</td>
+                        <td>${meeting.roomName}</td>
+                        <td><a href="${meeting.meetingLink}" target="_blank">${meeting.meetingLink}</a></td>
+                        <td>${createdAt}</td>
+                        <td>
+                            <button class="auth-btn join-btn" data-room="${meeting.roomName}">Join</button>
+                            <button class="auth-btn delete-btn" data-id="${meeting._id}" style="background: #FF6B6B; margin-left: 0.5rem;">Delete</button>
+                        </td>
+                    `;
+                    meetingsBody.appendChild(row);
+                });
+
+                // Add event listeners for join buttons
+                document.querySelectorAll('.join-btn').forEach(btn => {
+                    btn.addEventListener('click', () => joinMeeting(btn.dataset.room));
+                });
+
+                // Add event listeners for delete buttons
+                document.querySelectorAll('.delete-btn').forEach(btn => {
+                    btn.addEventListener('click', async () => {
+                        const meetingId = btn.dataset.id;
+                        if (confirm('Are you sure you want to delete this meeting link?')) {
+                            try {
+                                const response = await fetch(`/api/admin/meeting-links/${meetingId}`, {
+                                    method: 'DELETE',
+                                    headers: { 'Content-Type': 'application/json' },
+                                    credentials: 'include'
+                                });
+                                if (response.ok) {
+                                    fetchMeetingLinks(); // Refresh the list after deletion
+                                } else {
+                                    alert('Failed to delete meeting link');
+                                }
+                            } catch (error) {
+                                console.error('Error deleting meeting link:', error);
+                                alert('An error occurred while deleting the meeting link');
+                            }
+                        }
+                    });
+                });
+            } catch (error) {
+                console.error('Error fetching meeting links:', error);
+                meetingsBody.innerHTML = '<tr><td colspan="5">Error loading meetings</td></tr>';
+            }
+        }
+
+        function joinMeeting(roomName) {
+            jitsiContainer.innerHTML = ''; // Clear previous meeting
+            const domain = 'meet.jit.si';
+            const options = {
+                roomName: roomName,
+                width: '100%',
+                height: '100%',
+                parentNode: jitsiContainer,
+                userInfo: { displayName: 'Admin' },
+                configOverwrite: {
+                    startWithAudioMuted: false,
+                    startWithVideoMuted: false,
+                    prejoinPageEnabled: false,
+                    disableTileView: true,
+                    maxFullResolutionParticipants: 2
+                },
+                interfaceConfigOverwrite: {
+                    TOOLBAR_BUTTONS: ['microphone', 'camera', 'chat', 'fullscreen', 'hangup'],
+                    SHOW_JITSI_WATERMARK: false,
+                    SHOW_BRAND_WATERMARK: false
+                }
+            };
+
+            const api = new JitsiMeetExternalAPI(domain, options);
+            api.addEventListener('videoConferenceLeft', () => {
+                api.dispose();
+                jitsiContainer.innerHTML = '';
+            });
+        }
+    </script>
+</body>
+</html>
+<!-- admin-login.html -->
+
+<!-- admin-login.html -->

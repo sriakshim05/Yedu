@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find Your Learning Path - YEDU</title>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        main { display:flex; flex-direction:column; align-items:center; padding:2rem; margin-top:72px; }
+        h1 { text-align:center; font-size:2.5rem; margin-bottom:1rem; color:var(--accent); }
+        .subtitle { text-align:center; color:rgba(255,255,255,0.7); margin-bottom:3rem; font-size:1.1rem; }
+        .search-box { background:var(--surface); border-radius:15px; padding:2rem; margin-bottom:2rem; border:1px solid rgba(255,255,255,0.1); width:100%; max-width:700px; }
+        .search-input { width:100%; padding:1.2rem; font-size:1.1rem; border:2px solid rgba(255,255,255,0.2); border-radius:10px; background:var(--surface); color:#fff; margin-bottom:1rem; transition:all 0.3s; }
+        .search-input:focus { outline:none; border-color:var(--accent); }
+        .search-btn { width:100%; padding:1.2rem; font-size:1.1rem; font-weight:600; background:var(--accent); color:#fff; border:none; border-radius:10px; cursor:pointer; transition:transform 0.2s; }
+        .search-btn:hover { transform:translateY(-2px); box-shadow:0 10px 30px rgba(201,119,77,0.3); }
+        .results { display:none; width:100%; max-width:700px; }
+        .results.active { display:block; }
+        .roadmap-card { background:var(--surface); border-radius:15px; padding:2rem; margin-bottom:1.5rem; border:2px solid rgba(139,92,246,0.3); transition:all 0.3s; }
+        .roadmap-card:hover { transform:translateY(-5px); border-color:var(--accent); box-shadow:0 10px 30px rgba(201,119,77,0.15); }
+        .roadmap-title { font-size:1.8rem; margin-bottom:0.5rem; color:var(--accent); }
+        .roadmap-type { display:inline-block; padding:0.3rem 1rem; background:rgba(139,92,246,0.2); border-radius:20px; font-size:0.9rem; margin-bottom:1rem; }
+        .roadmap-description { color:rgba(255,255,255,0.8); line-height:1.6; margin-bottom:1.5rem; }
+        .roadmap-actions { display:flex; gap:1rem; }
+        .btn { flex:1; padding:1rem; border:none; border-radius:8px; font-weight:600; cursor:pointer; transition:all 0.3s; text-decoration:none; text-align:center; display:inline-block; }
+        .btn-primary { background:var(--accent); color:#fff; }
+        .btn-primary:hover { transform:translateY(-2px); box-shadow:0 5px 20px rgba(201,119,77,0.3); }
+        .btn-secondary { background:rgba(255,255,255,0.1); color:#fff; border:1px solid rgba(255,255,255,0.2); }
+        .btn-secondary:hover { background:rgba(255,255,255,0.15); }
+        .no-results { text-align:center; padding:3rem; color:rgba(255,255,255,0.6); }
+        .loading { text-align:center; padding:2rem; color:rgba(255,255,255,0.7); }
+        .success-message { background:rgba(76,175,80,0.2); border:1px solid rgba(76,175,80,0.5); color:#4caf50; padding:1rem; border-radius:8px; margin-bottom:1rem; text-align:center; }
+        .dashboard-link { display:inline-block; margin-top:2rem; padding:0.8rem 1.5rem; background:var(--surface); color:#fff; text-decoration:none; border-radius:8px; transition:all 0.3s; }
+        .dashboard-link:hover { background:rgba(255,255,255,0.1); }
+    </style>
+</head>
+<body>
+    <nav class="topnav">
+        <a href="index.html" class="logo">YEDU</a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="learning-path.html">Learning Path</a>
+            <a href="study-materials.html">Study Materials</a>
+            <a href="career-guidance.html">Career Guidance</a>
+            <div class="dropdown">
+                <a href="#" class="dropbtn">Features ▾</a>
+                <div class="dropdown-content">
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                    <a href="1to1.html">1:1 Session</a>
+                    <a href="roadmap-search.html">Find Roadmap</a>
+                    <a href="roadmap-viewer.html">Roadmap Viewer</a>
+                    <a href="indexx.html">Career Game</a>
+                    <a href="admin-login.html">Admin</a>
+                </div>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span id="user-welcome" style="display:none;"></span>
+            <a href="login.html" id="login-btn">Login</a>
+            <a href="signup.html" id="signup-btn">Sign Up</a>
+            <button id="logout-btn" style="display:none;">Logout</button>
+        </div>
+        <button class="mobile-menu">&#9776;</button>
+    </nav>
+    <div class="mobile-nav">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="learning-path.html">Learning Path</a>
+        <a href="study-materials.html">Study Materials</a>
+        <a href="career-guidance.html">Career Guidance</a>
+        <a href="youtube-summarizer.html">YouTube Summarizer</a>
+        <a href="faqs.html">Take a Quiz</a>
+        <a href="1to1.html">1:1 Session</a>
+        <a href="roadmap-search.html">Find Roadmap</a>
+        <a href="roadmap-viewer.html">Roadmap Viewer</a>
+        <a href="indexx.html">Career Game</a>
+        <hr style="border-color:rgba(255,255,255,0.1);margin:0.5rem 0;">
+        <a href="login.html">Login</a>
+        <a href="signup.html">Sign Up</a>
+    </div>
+
+    <main>
+        <h1>Find Your Learning Path</h1>
+        <p class="subtitle">Search for any technology or skill and get a professional roadmap</p>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" class="search-input"
+                placeholder="What do you want to learn? (e.g., React, Python, Frontend Development)"
+                onkeypress="if(event.key === 'Enter') searchRoadmap()">
+            <button class="search-btn" onclick="searchRoadmap()">Find Roadmap</button>
+        </div>
+
+        <div id="results" class="results"></div>
+
+        <a href="dashboard.html" class="dashboard-link">View My Dashboard</a>
+    </main>
+
+    <script>
+        async function searchRoadmap() {
+            const query = document.getElementById('searchInput').value.trim();
+            const resultsDiv = document.getElementById('results');
+
+            if (!query) {
+                alert('Please enter what you want to learn');
+                return;
+            }
+
+            // Show loading
+            resultsDiv.classList.add('active');
+            resultsDiv.innerHTML = '<div class="loading">Searching for roadmaps...</div>';
+
+            try {
+                const response = await fetch('/api/roadmaps/smart-match', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query })
+                });
+
+                const data = await response.json();
+
+                if (data.success && data.matched) {
+                    displayRoadmap(data.roadmap);
+                } else {
+                    displayNoResults(query);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                resultsDiv.innerHTML = '<div class="no-results">Error searching for roadmaps. Please try again.</div>';
+            }
+        }
+
+        function displayRoadmap(roadmap) {
+            const resultsDiv = document.getElementById('results');
+            const roadmapType = roadmap.id.includes('frontend') || roadmap.id.includes('backend') || roadmap.id.includes('full-stack') || roadmap.id.includes('devops') || roadmap.id.includes('android') || roadmap.id.includes('ios') || roadmap.id.includes('data') || roadmap.id.includes('ai') || roadmap.id.includes('machine-learning') || roadmap.id.includes('blockchain') || roadmap.id.includes('qa') || roadmap.id.includes('architect') || roadmap.id.includes('security') || roadmap.id.includes('ux') || roadmap.id.includes('writer') || roadmap.id.includes('game') || roadmap.id.includes('mlops') || roadmap.id.includes('product') || roadmap.id.includes('engineering-manager') || roadmap.id.includes('devrel') || roadmap.id.includes('bi') || roadmap.id.includes('devsecops') || roadmap.id.includes('postgresql') ? 'role-based' : 'skill-based';
+
+            resultsDiv.innerHTML = `
+                <div class="roadmap-card">
+                    <h2 class="roadmap-title">${roadmap.title}</h2>
+                    <span class="roadmap-type">${roadmapType.replace('-', ' ')}</span>
+                    <p class="roadmap-description">
+                        A community-maintained roadmap from roadmap.sh with all the topics and skills you need.
+                    </p>
+                    <div class="roadmap-actions">
+                        <button class="btn btn-primary" onclick="selectRoadmap('${roadmap.id}', '${roadmap.title}', '${roadmap.url}', '${roadmapType}')">
+                            Add to My Dashboard
+                        </button>
+                        <a href="${roadmap.url}" target="_blank" class="btn btn-secondary">
+                            Preview Roadmap
+                        </a>
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayNoResults(query) {
+            const resultsDiv = document.getElementById('results');
+            resultsDiv.innerHTML = `
+                <div class="no-results">
+                    <h3>No exact roadmap found for "${query}"</h3>
+                    <p>Try searching for:</p>
+                    <ul style="list-style: none; margin-top: 1rem;">
+                        <li>• Specific technologies (React, Python, Docker)</li>
+                        <li>• Career paths (Frontend Developer, DevOps Engineer)</li>
+                        <li>• Skills (System Design, API Design)</li>
+                    </ul>
+                </div>
+            `;
+        }
+
+        async function selectRoadmap(roadmapId, roadmapTitle, roadmapUrl, roadmapType) {
+            try {
+                const response = await fetch('/api/roadmaps/select', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        roadmapId,
+                        roadmapTitle,
+                        roadmapUrl,
+                        roadmapType
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    const resultsDiv = document.getElementById('results');
+                    if (data.alreadySelected) {
+                        resultsDiv.innerHTML = `
+                            <div class="success-message">
+                                This roadmap is already in your dashboard!
+                                <br><br>
+                                <a href="dashboard.html" class="btn btn-primary" style="display: inline-block; margin-top: 1rem;">
+                                    Go to Dashboard
+                                </a>
+                            </div>
+                        `;
+                    } else {
+                        resultsDiv.innerHTML = `
+                            <div class="success-message">
+                                Roadmap added to your dashboard successfully!
+                                <br><br>
+                                <a href="dashboard.html" class="btn btn-primary" style="display: inline-block; margin-top: 1rem;">
+                                    Go to Dashboard
+                                </a>
+                            </div>
+                        `;
+                    }
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error adding roadmap. Please try again.');
+            }
+        }
+    </script>
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">YEDU</a>
+                <p>Your AI-powered learning mentor. Personalized paths, smart resources, career guidance.</p>
+            </div>
+            <div class="footer-links">
+                <div>
+                    <h4>Learn</h4>
+                    <a href="learning-path.html">Learning Path</a>
+                    <a href="study-materials.html">Study Materials</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                </div>
+                <div>
+                    <h4>Tools</h4>
+                    <a href="career-guidance.html">Career Guidance</a>
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="roadmap-search.html">Roadmaps</a>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                    <a href="dashboard.html">Dashboard</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 YEDU. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Virtual Mentor - Dashboard</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <style>
+        .dashboard-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+            margin-top: 2rem;
+        }
+        .dashboard-card {
+            background: var(--surface);
+            padding: 2rem;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: transform 0.3s ease, border-color 0.3s ease;
+        }
+        .dashboard-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        .dashboard-card h3 {
+            margin-bottom: 1rem;
+            font-size: 1.25rem;
+            color: #fff;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        .dashboard-card p {
+            font-size: 0.95rem;
+            margin-bottom: 1rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+        .dashboard-card.full-width {
+            grid-column: 1 / -1;
+        }
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+        .progress-fill {
+            height: 100%;
+            background: var(--purple);
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        .quick-links {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+        .quick-links a {
+            padding: 0.75rem 1rem;
+            background: var(--surface);
+            border-radius: 8px;
+            text-decoration: none;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .quick-links a:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            transform: translateX(5px);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        .cta-button {
+            padding: 0.5rem 1rem;
+            background: var(--accent);
+            color: #fff;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 500;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+        }
+        .cta-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(201, 119, 77, 0.3);
+        }
+        .history-list {
+            margin-top: 1rem;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        .history-item {
+            padding: 0.75rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .history-item p {
+            margin: 0;
+            font-size: 0.85rem;
+            flex: 1;
+        }
+        .delete-cross {
+            background: none;
+            border: none;
+            color: #ff6b6b;
+            font-size: 18px;
+            cursor: pointer;
+            padding: 0 5px;
+            transition: color 0.3s;
+        }
+        .delete-cross:hover {
+            color: #ff4444;
+        }
+        .recommendation-text {
+            font-style: italic;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        /* Roadmap Section */
+        .roadmaps-section {
+            margin: 2rem 0;
+            padding: 2rem;
+            background: var(--surface);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .roadmaps-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+        .roadmaps-header h2 {
+            font-size: 1.5rem;
+            color: #fff;
+        }
+        .roadmaps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+        .roadmap-card {
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+        .roadmap-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            border-color: rgba(255, 255, 255, 0.3);
+        }
+        .roadmap-header-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+        .roadmap-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #fff;
+            margin: 0;
+        }
+        .roadmap-type-badge {
+            padding: 0.25rem 0.75rem;
+            background: var(--accent);
+            border-radius: 20px;
+            font-size: 0.7rem;
+            color: #fff;
+            text-transform: uppercase;
+            flex-shrink: 0;
+        }
+        .roadmap-progress-section {
+            margin: 1rem 0;
+        }
+        .roadmap-progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 0.5rem;
+        }
+        .roadmap-progress-fill {
+            height: 100%;
+            background: var(--accent);
+            transition: width 0.3s ease;
+            border-radius: 10px;
+        }
+        .roadmap-progress-text {
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        .roadmap-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .btn-roadmap {
+            flex: 1;
+            padding: 0.5rem 0.75rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            text-align: center;
+            display: inline-block;
+        }
+        .btn-view {
+            background: var(--accent);
+            color: #fff;
+        }
+        .btn-view:hover {
+            transform: scale(1.05);
+        }
+        .btn-update {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .btn-update:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+        .btn-delete {
+            background: rgba(255, 0, 0, 0.15);
+            color: #ff6b6b;
+            border: 1px solid rgba(255, 0, 0, 0.2);
+        }
+        .btn-delete:hover {
+            background: rgba(255, 0, 0, 0.25);
+        }
+        .roadmap-notes {
+            margin-top: 1rem;
+            padding: 0.75rem;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 0.5rem;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.8);
+            font-style: italic;
+        }
+        .roadmap-meta {
+            margin-top: 1rem;
+            padding-top: 0.75rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: rgba(255, 255, 255, 0.4);
+        }
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .empty-state h3 {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        /* Progress Update Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+        }
+        .modal.active {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: #1a1a1a;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 1rem;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+        }
+        .modal-content h3 {
+            color: #fff;
+            margin-bottom: 1.5rem;
+        }
+        .progress-slider-container {
+            margin: 1.5rem 0;
+        }
+        .progress-slider {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: rgba(255, 255, 255, 0.1);
+            outline: none;
+            -webkit-appearance: none;
+        }
+        .progress-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+        }
+        .progress-slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--accent);
+            cursor: pointer;
+            border: none;
+        }
+        .progress-value-display {
+            text-align: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #fff;
+            margin: 1rem 0;
+        }
+        .notes-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 0.75rem;
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 0.5rem;
+            color: #fff;
+            font-family: inherit;
+            resize: vertical;
+        }
+        .notes-textarea::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+        .modal-actions {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 1.5rem;
+        }
+        .modal-actions button {
+            flex: 1;
+        }
+
+        .loading-spinner {
+            text-align: center;
+            padding: 2rem;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        .loading-spinner::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            margin-left: 8px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-top-color: var(--accent);
+            border-radius: 50%;
+            animation: spin 0.6s linear infinite;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .dashboard-container {
+                grid-template-columns: 1fr;
+            }
+            .roadmaps-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="topnav">
+        <a href="index.html" class="logo">YEDU</a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="dashboard.html" class="active">Dashboard</a>
+            <a href="learning-path.html">Learning Path</a>
+            <a href="study-materials.html">Study Materials</a>
+            <a href="career-guidance.html">Career Guidance</a>
+            <div class="dropdown">
+                <a href="#" class="dropbtn">Features ▾</a>
+                <div class="dropdown-content">
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                    <a href="1to1.html">1:1 Session</a>
+                    <a href="roadmap-search.html">Find Roadmap</a>
+                    <a href="roadmap-viewer.html">Roadmap Viewer</a>
+                    <a href="indexx.html">Career Game</a>
+                    <a href="admin-login.html">Admin</a>
+                </div>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span id="user-welcome" style="display:none;"></span>
+            <a href="login.html" id="login-btn">Login</a>
+            <a href="signup.html" id="signup-btn">Sign Up</a>
+            <button id="logout-btn" style="display:none;">Logout</button>
+        </div>
+        <button class="mobile-menu">&#9776;</button>
+    </nav>
+    <div class="mobile-nav">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html" class="active">Dashboard</a>
+        <a href="learning-path.html">Learning Path</a>
+        <a href="study-materials.html">Study Materials</a>
+        <a href="career-guidance.html">Career Guidance</a>
+        <a href="youtube-summarizer.html">YouTube Summarizer</a>
+        <a href="faqs.html">Take a Quiz</a>
+        <a href="1to1.html">1:1 Session</a>
+        <a href="roadmap-search.html">Find Roadmap</a>
+        <a href="roadmap-viewer.html">Roadmap Viewer</a>
+        <a href="indexx.html">Career Game</a>
+        <hr style="border-color:rgba(255,255,255,0.1);margin:0.5rem 0;">
+        <a href="login.html">Login</a>
+        <a href="signup.html">Sign Up</a>
+    </div>
+
+    <!-- Roadmaps Section -->
+    <section class="roadmaps-section" style="margin-top:92px;">
+        <div class="roadmaps-header">
+            <h2>My Learning Roadmaps</h2>
+            <a href="roadmap-search.html" class="cta-button">+ Find New Roadmap</a>
+        </div>
+        <div id="roadmaps-container" class="roadmaps-grid">
+            <div class="loading-spinner">Loading roadmaps...</div>
+        </div>
+    </section>
+
+    <!-- Progress Update Modal -->
+    <div id="progress-modal" class="modal">
+        <div class="modal-content">
+            <h3>Update Progress</h3>
+            <div class="progress-slider-container">
+                <input type="range" min="0" max="100" value="0" class="progress-slider" id="progress-slider">
+                <div class="progress-value-display" id="progress-value">0%</div>
+            </div>
+            <textarea id="progress-notes" class="notes-textarea" placeholder="Add notes about your progress..."></textarea>
+            <div class="modal-actions">
+                <button class="btn-roadmap btn-view" onclick="saveProgress()">Save Progress</button>
+                <button class="btn-roadmap btn-delete" onclick="closeProgressModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <main style="padding:2rem;">
+        <div class="dashboard-container">
+            <div class="dashboard-card">
+                <h3>Learning Progress</h3>
+                <p id="progress-summary">Loading progress...</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progress-fill-bar" style="width:0%;"></div>
+                </div>
+                <a href="learning-path.html" class="cta-button">Continue Learning</a>
+            </div>
+            <div class="dashboard-card">
+                <h3>Quick Links</h3>
+                <div class="quick-links">
+                    <a href="learning-path.html">AI Learning Path</a>
+                    <a href="study-materials.html">Study Materials</a>
+                    <a href="career-guidance.html">Career Guidance</a>
+                    <a href="roadmap-search.html">Find a Roadmap</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                    <a href="1to1.html">1-to-1 Mentoring</a>
+                </div>
+            </div>
+            <div class="dashboard-card">
+                <h3>Continue Learning</h3>
+                <div id="recommendations" class="recommendation-text">Loading recommendations...</div>
+            </div>
+            <div class="dashboard-card">
+                <h3>Learning Path History</h3>
+                <div class="history-list" id="learning-path-history"></div>
+            </div>
+            <div class="dashboard-card">
+                <h3>Study Materials History</h3>
+                <div class="history-list" id="study-materials-history"></div>
+            </div>
+            <div class="dashboard-card">
+                <h3>Quiz Scores</h3>
+                <div class="history-list" id="quiz-scores-history"></div>
+            </div>
+        </div>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+        let currentRoadmapId = null;
+        let currentUserId = null;
+
+        document.addEventListener('DOMContentLoaded', async () => {
+            const authed = await checkAuthSession();
+            if (!authed) return;
+
+            loadMyRoadmaps();
+            fetchHistory();
+        });
+
+        async function checkAuthSession() {
+            try {
+                const res = await fetch('/session');
+                const data = await res.json();
+                if (!data.loggedIn) {
+                    window.location.href = '/login.html';
+                    return false;
+                }
+                currentUserId = data.user;
+                const welcome = document.getElementById('user-welcome');
+                if (welcome) {
+                    welcome.textContent = `Welcome, ${data.user}!`;
+                    welcome.style.display = 'inline';
+                }
+                document.getElementById('login-btn').style.display = 'none';
+                document.getElementById('signup-btn').style.display = 'none';
+                document.getElementById('logout-btn').style.display = 'inline-block';
+                return true;
+            } catch {
+                window.location.href = '/login.html';
+                return false;
+            }
+        }
+
+        document.getElementById('logout-btn')?.addEventListener('click', async () => {
+            await fetch('/logout');
+            window.location.href = '/index.html';
+        });
+
+        // --- Roadmap Functions ---
+
+        async function loadMyRoadmaps() {
+            try {
+                const response = await fetch('/api/roadmaps/my-roadmaps');
+                const data = await response.json();
+                const container = document.getElementById('roadmaps-container');
+                if (data.success && data.roadmaps && data.roadmaps.length > 0) {
+                    displayRoadmaps(data.roadmaps);
+                } else {
+                    container.innerHTML = `
+                        <div class="empty-state" style="grid-column:1/-1;">
+                            <h3>No roadmaps selected yet</h3>
+                            <p>Find a learning path to get professional roadmap recommendations!</p>
+                            <a href="roadmap-search.html" class="cta-button" style="margin-top:1rem;">Find a Roadmap</a>
+                        </div>
+                    `;
+                }
+            } catch (error) {
+                document.getElementById('roadmaps-container').innerHTML =
+                    '<div class="empty-state" style="grid-column:1/-1;"><p>Failed to load roadmaps. Please ensure you are logged in.</p></div>';
+            }
+        }
+
+        function displayRoadmaps(roadmaps) {
+            const container = document.getElementById('roadmaps-container');
+            container.innerHTML = roadmaps.map(rm => `
+                <div class="roadmap-card">
+                    <div class="roadmap-header-card">
+                        <h3 class="roadmap-title">${rm.roadmapTitle}</h3>
+                        <span class="roadmap-type-badge">${rm.roadmapType}</span>
+                    </div>
+                    <div class="roadmap-progress-section">
+                        <div class="roadmap-progress-bar">
+                            <div class="roadmap-progress-fill" style="width:${rm.progress || 0}%"></div>
+                        </div>
+                        <span class="roadmap-progress-text">${rm.progress || 0}% Complete</span>
+                    </div>
+                    ${rm.notes ? `<div class="roadmap-notes">"${escapeHtml(rm.notes)}"</div>` : ''}
+                    <div class="roadmap-actions">
+                        <a href="${rm.roadmapUrl}" target="_blank" class="btn-roadmap btn-view">View</a>
+                        <button onclick="openProgressModal('${rm._id}', ${rm.progress || 0}, '${escapeJs(rm.notes || '')}')" class="btn-roadmap btn-update">Update</button>
+                        <button onclick="deleteRoadmap('${rm._id}')" class="btn-roadmap btn-delete">Remove</button>
+                    </div>
+                    <div class="roadmap-meta">
+                        <small>Added: ${new Date(rm.selectedAt).toLocaleDateString()}</small>
+                        <small>Updated: ${new Date(rm.lastAccessedAt).toLocaleDateString()}</small>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openProgressModal(roadmapId, currentProgress, currentNotes) {
+            currentRoadmapId = roadmapId;
+            document.getElementById('progress-slider').value = currentProgress;
+            document.getElementById('progress-value').textContent = currentProgress + '%';
+            document.getElementById('progress-notes').value = currentNotes || '';
+            document.getElementById('progress-modal').classList.add('active');
+        }
+
+        function closeProgressModal() {
+            document.getElementById('progress-modal').classList.remove('active');
+            currentRoadmapId = null;
+        }
+
+        document.getElementById('progress-slider')?.addEventListener('input', (e) => {
+            document.getElementById('progress-value').textContent = e.target.value + '%';
+        });
+
+        async function saveProgress() {
+            if (!currentRoadmapId) return;
+            const progress = parseInt(document.getElementById('progress-slider').value);
+            const notes = document.getElementById('progress-notes').value;
+            try {
+                const response = await fetch(`/api/roadmaps/${currentRoadmapId}/progress`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ progress, notes })
+                });
+                const data = await response.json();
+                if (data.success) {
+                    closeProgressModal();
+                    loadMyRoadmaps();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch (error) {
+                alert('Error saving progress');
+            }
+        }
+
+        async function deleteRoadmap(roadmapId) {
+            if (!confirm('Remove this roadmap?')) return;
+            try {
+                const response = await fetch(`/api/roadmaps/${roadmapId}`, { method: 'DELETE' });
+                const data = await response.json();
+                if (data.success) {
+                    loadMyRoadmaps();
+                } else {
+                    alert('Error: ' + data.message);
+                }
+            } catch {
+                alert('Error removing roadmap');
+            }
+        }
+
+        // --- History & Progress Functions ---
+
+        async function fetchHistory() {
+            try {
+                const [learningPaths, studyMaterials, quizScores] = await Promise.all([
+                    fetch('/api/history/learning-paths').then(r => r.ok ? r.json() : []),
+                    fetch('/api/history/study-materials').then(r => r.ok ? r.json() : []),
+                    fetch('/api/history/quiz-scores').then(r => r.ok ? r.json() : [])
+                ]);
+
+                renderLearningPathHistory(learningPaths);
+                renderStudyMaterialsHistory(studyMaterials);
+                renderQuizScoresHistory(quizScores);
+
+                if (Array.isArray(learningPaths) && learningPaths.length > 0) {
+                    updateLearningProgress(learningPaths[0]);
+                } else {
+                    document.getElementById('progress-summary').textContent = 'Create a learning path to track progress.';
+                    document.getElementById('recommendations').textContent = 'Start by generating a learning path or selecting a roadmap!';
+                }
+            } catch (error) {
+                console.error('Error fetching history:', error);
+            }
+        }
+
+        async function updateLearningProgress(latestPath) {
+            try {
+                const progressRes = await fetch(`/api/learning-paths/${latestPath._id}/progress`);
+                if (!progressRes.ok) return;
+                const progressData = await progressRes.json();
+                const completedSteps = progressData.completedSteps || [];
+
+                const totalSubtopics = latestPath.path.reduce((sum, step) => sum + step.subtopics.length, 0);
+                const completedSubtopics = completedSteps.filter(p => p.subtopicIndex >= 0).length;
+                const percentage = totalSubtopics > 0 ? Math.round((completedSubtopics / totalSubtopics) * 100) : 0;
+
+                document.getElementById('progress-fill-bar').style.width = percentage + '%';
+                document.getElementById('progress-summary').textContent =
+                    `You're ${percentage}% through your "${latestPath.interest}" learning path!`;
+
+                let nextRec = 'All topics completed!';
+                const completedSet = new Set(completedSteps.map(p => `${p.stepIndex}-${p.subtopicIndex}`));
+                for (let si = 0; si < latestPath.path.length; si++) {
+                    const step = latestPath.path[si];
+                    for (let ti = 0; ti < step.subtopics.length; ti++) {
+                        if (!completedSet.has(`${si}-${ti}`)) {
+                            const sub = step.subtopics[ti];
+                            const subName = typeof sub === 'object' ? (sub.name || sub.title || 'Topic') : sub;
+                            nextRec = `Next: "${subName}" in "${step.title}"`;
+                            break;
+                        }
+                    }
+                    if (!nextRec.startsWith('Next:')) break;
+                }
+                document.getElementById('recommendations').textContent = nextRec;
+            } catch {
+                document.getElementById('recommendations').textContent = 'Unable to load recommendations.';
+            }
+        }
+
+        function renderLearningPathHistory(paths) {
+            const container = document.getElementById('learning-path-history');
+            if (!container) return;
+            if (!Array.isArray(paths) || paths.length === 0) {
+                container.innerHTML = '<p style="color:rgba(255,255,255,0.5);">No history yet.</p>';
+                return;
+            }
+            container.innerHTML = paths.map(p => `
+                <div class="history-item">
+                    <p>${p.interest} (${p.skill}) - ${new Date(p.createdAt).toLocaleDateString()}</p>
+                    <div>
+                        <button class="cta-button" onclick="window.location.href='/learning-path.html?pathId=${p._id}'">View</button>
+                        <button class="delete-cross" onclick="deleteItem('/api/history/learning-paths/${p._id}', fetchHistory)">✖</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderStudyMaterialsHistory(materials) {
+            const container = document.getElementById('study-materials-history');
+            if (!container) return;
+            if (!Array.isArray(materials) || materials.length === 0) {
+                container.innerHTML = '<p style="color:rgba(255,255,255,0.5);">No history yet.</p>';
+                return;
+            }
+            container.innerHTML = materials.map(m => `
+                <div class="history-item">
+                    <p>${m.topic} - ${new Date(m.createdAt).toLocaleDateString()}</p>
+                    <div>
+                        <button class="cta-button" onclick="window.location.href='/study-materials.html?materialId=${m._id}'">View</button>
+                        <button class="delete-cross" onclick="deleteItem('/api/history/study-materials/${m._id}', fetchHistory)">✖</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function renderQuizScoresHistory(scores) {
+            const container = document.getElementById('quiz-scores-history');
+            if (!container) return;
+            if (!Array.isArray(scores) || scores.length === 0) {
+                container.innerHTML = '<p style="color:rgba(255,255,255,0.5);">No quiz scores yet.</p>';
+                return;
+            }
+            container.innerHTML = scores.map(s => `
+                <div class="history-item">
+                    <p>${s.topic}: ${s.score}/${s.total} - ${new Date(s.createdAt).toLocaleDateString()}</p>
+                    <button class="delete-cross" onclick="deleteItem('/api/history/quiz-scores/${s._id}', fetchHistory)">✖</button>
+                </div>
+            `).join('');
+        }
+
+        async function deleteItem(url, callback) {
+            try {
+                const res = await fetch(url, { method: 'DELETE', headers: { 'Content-Type': 'application/json' } });
+                const data = await res.json();
+                if (res.ok) callback();
+                else alert('Error: ' + (data.message || 'Delete failed'));
+            } catch {
+                alert('Error deleting item');
+            }
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function escapeJs(str) {
+            return str.replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/\n/g, '\\n');
+        }
+    </script>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">YEDU</a>
+                <p>Your AI-powered learning mentor. Personalized paths, smart resources, career guidance.</p>
+            </div>
+            <div class="footer-links">
+                <div>
+                    <h4>Learn</h4>
+                    <a href="learning-path.html">Learning Path</a>
+                    <a href="study-materials.html">Study Materials</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                </div>
+                <div>
+                    <h4>Tools</h4>
+                    <a href="career-guidance.html">Career Guidance</a>
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="roadmap-search.html">Roadmaps</a>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                    <a href="dashboard.html">Dashboard</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 YEDU. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+</html>
+<!-- dashboard.html -->

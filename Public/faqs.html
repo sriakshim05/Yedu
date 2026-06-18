@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Virtual Mentor - Take a Quiz</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/faqs.css">
+    <style>
+        .quiz-upload {
+            max-width: 800px;
+            margin: 40px auto;
+            padding: 20px;
+            background: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .quiz-question {
+            margin-bottom: 20px;
+        }
+        .quiz-results {
+            margin-top: 20px;
+        }
+        .cta-button {
+            margin: 10px 0;
+            padding: 10px 20px;
+            background: var(--purple);
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .cta-button:hover {
+            background: var(--purple-light);
+        }
+        .quiz-option {
+            display: block;
+            padding: 8px 12px;
+            margin: 4px 0;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .quiz-option:hover { background: var(--hover); }
+        .quiz-option input { margin-right: 8px; }
+        .quiz-option.correct {
+            background: rgba(40, 167, 69, 0.25);
+            border: 1px solid #28a745;
+        }
+        .quiz-option.incorrect {
+            background: rgba(220, 53, 69, 0.25);
+            border: 1px solid #dc3545;
+        }
+        .quiz-feedback.unanswered {
+            color: #ffc107;
+            font-style: italic;
+            margin-top: 4px;
+        }
+        .quiz-score-card {
+            text-align: center;
+            padding: 2rem;
+            background: var(--card-bg);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+        .quiz-score-card .score {
+            font-size: 1.3rem;
+            margin: 1rem 0;
+        }
+    </style>
+</head>
+<body>
+    <nav class="topnav">
+        <a href="index.html" class="logo">YEDU</a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="learning-path.html">Learning Path</a>
+            <a href="study-materials.html">Study Materials</a>
+            <a href="career-guidance.html">Career Guidance</a>
+            <div class="dropdown">
+                <a href="#" class="dropbtn">Features ▾</a>
+                <div class="dropdown-content">
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                    <a href="1to1.html">1:1 Session</a>
+                    <a href="roadmap-search.html">Find Roadmap</a>
+                    <a href="roadmap-viewer.html">Roadmap Viewer</a>
+                    <a href="indexx.html">Career Game</a>
+                    <a href="admin-login.html">Admin</a>
+                </div>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span id="user-welcome" style="display:none;"></span>
+            <a href="login.html" id="login-btn">Login</a>
+            <a href="signup.html" id="signup-btn">Sign Up</a>
+            <button id="logout-btn" style="display:none;">Logout</button>
+        </div>
+        <button class="mobile-menu">&#9776;</button>
+    </nav>
+    <div class="mobile-nav">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="learning-path.html">Learning Path</a>
+        <a href="study-materials.html">Study Materials</a>
+        <a href="career-guidance.html">Career Guidance</a>
+        <a href="youtube-summarizer.html">YouTube Summarizer</a>
+        <a href="faqs.html" class="active">Take a Quiz</a>
+        <a href="1to1.html">1:1 Session</a>
+        <a href="roadmap-search.html">Find Roadmap</a>
+        <a href="roadmap-viewer.html">Roadmap Viewer</a>
+        <a href="indexx.html">Career Game</a>
+        <hr style="border-color:rgba(255,255,255,0.1);margin:0.5rem 0;">
+        <a href="login.html">Login</a>
+        <a href="signup.html">Sign Up</a>
+    </div>
+
+    <main>
+        <h2>Take a Quiz</h2>
+        <div class="quiz-upload">
+            <h3>Generate a Quiz by Topic</h3>
+            <p>Enter a topic and let AI create a multiple-choice quiz for you.</p>
+            <input type="text" id="quiz-topic-input" placeholder="e.g. Python basics, Machine Learning, World History" style="width: 100%; padding: 0.75rem; margin-bottom: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; background: var(--input-color); color: var(--text-color);">
+            <button class="cta-button" id="generate-topic-quiz-btn">Generate by Topic</button>
+        </div>
+        <div class="quiz-upload">
+            <h3>Generate a Quiz from Your Documents</h3>
+            <p>Upload a PDF or Word file, and AI will create a multiple-choice quiz based on its content.</p>
+            <input type="file" id="quiz-file-upload" accept=".pdf,.doc,.docx" multiple>
+            <button class="cta-button" id="generate-quiz-btn">Upload & Generate Quiz</button>
+        </div>
+        <div id="generated-quiz" class="generated-quiz" style="max-width: 800px; margin: 0 auto;"></div>
+        <div id="quiz-results" class="quiz-results" style="max-width: 800px; margin: 20px auto;"></div>
+    </main>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">YEDU</a>
+                <p>Your AI-powered learning mentor. Personalized paths, smart resources, career guidance.</p>
+            </div>
+            <div class="footer-links">
+                <div>
+                    <h4>Learn</h4>
+                    <a href="learning-path.html">Learning Path</a>
+                    <a href="study-materials.html">Study Materials</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                </div>
+                <div>
+                    <h4>Tools</h4>
+                    <a href="career-guidance.html">Career Guidance</a>
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="roadmap-search.html">Roadmaps</a>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                    <a href="dashboard.html">Dashboard</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 YEDU. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script src="quiz.js"></script>
+</body>
+</html>
+<!-- faqs.html -->

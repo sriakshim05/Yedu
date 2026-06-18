@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Career Game - YEDU</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { overflow: hidden; background: #050510; }
+    .game-wrapper { position: relative; width: 100vw; height: 100vh; }
+    #renderDiv { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+    nav.topnav { position: fixed; z-index: 1001; }
+  </style>
+</head>
+<body>
+  <nav class="topnav">
+    <a href="index.html" class="logo">YEDU</a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="dashboard.html">Dashboard</a>
+      <a href="learning-path.html">Learning Path</a>
+      <a href="study-materials.html">Study Materials</a>
+      <a href="career-guidance.html">Career Guidance</a>
+      <div class="dropdown">
+        <a href="#" class="dropbtn">Features ▾</a>
+        <div class="dropdown-content">
+          <a href="youtube-summarizer.html">YouTube Summarizer</a>
+          <a href="faqs.html">Take a Quiz</a>
+          <a href="1to1.html">1:1 Session</a>
+          <a href="roadmap-search.html">Find Roadmap</a>
+          <a href="roadmap-viewer.html">Roadmap Viewer</a>
+          <a href="indexx.html" class="active">Career Game</a>
+          <a href="admin-login.html">Admin</a>
+        </div>
+      </div>
+    </div>
+    <div class="nav-right">
+      <span id="user-welcome" style="display:none;"></span>
+      <a href="login.html" id="login-btn">Login</a>
+      <a href="signup.html" id="signup-btn">Sign Up</a>
+      <button id="logout-btn" style="display:none;">Logout</button>
+    </div>
+    <button class="mobile-menu">&#9776;</button>
+  </nav>
+  <div class="mobile-nav">
+    <a href="index.html">Home</a>
+    <a href="dashboard.html">Dashboard</a>
+    <a href="learning-path.html">Learning Path</a>
+    <a href="study-materials.html">Study Materials</a>
+    <a href="career-guidance.html">Career Guidance</a>
+    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+    <a href="faqs.html">Take a Quiz</a>
+    <a href="1to1.html">1:1 Session</a>
+    <a href="roadmap-search.html">Find Roadmap</a>
+    <a href="roadmap-viewer.html">Roadmap Viewer</a>
+    <a href="indexx.html" class="active">Career Game</a>
+    <hr style="border-color:rgba(255,255,255,0.1);margin:0.5rem 0;">
+    <a href="login.html">Login</a>
+    <a href="signup.html">Sign Up</a>
+  </div>
+  <div class="game-wrapper">
+  <div id="renderDiv"></div>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.161.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.161.0/examples/jsm/"
+      }
+    }
+  </script>
+  </div>
+
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <a href="index.html" class="logo">YEDU</a>
+        <p>Your AI-powered learning mentor. Personalized paths, smart resources, career guidance.</p>
+      </div>
+      <div class="footer-links">
+        <div>
+          <h4>Learn</h4>
+          <a href="learning-path.html">Learning Path</a>
+          <a href="study-materials.html">Study Materials</a>
+          <a href="faqs.html">Take a Quiz</a>
+        </div>
+        <div>
+          <h4>Tools</h4>
+          <a href="career-guidance.html">Career Guidance</a>
+          <a href="youtube-summarizer.html">YouTube Summarizer</a>
+          <a href="roadmap-search.html">Roadmaps</a>
+        </div>
+        <div>
+          <h4>Account</h4>
+          <a href="login.html">Login</a>
+          <a href="signup.html">Sign Up</a>
+          <a href="dashboard.html">Dashboard</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>&copy; 2026 YEDU. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script type="module" src="main.js"></script>
+</body>
+</html>
+

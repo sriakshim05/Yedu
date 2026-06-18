@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Virtual Mentor - Home</title>
+    <link rel="stylesheet" href="css/common.css">
+    <style>
+        .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); border:0; }
+
+        /* Scroll progress */
+        #scroll-progress {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 2px;
+            background: var(--purple);
+            z-index: 9999;
+            width: 0;
+            transition: width 50ms linear;
+        }
+
+        /* Hero */
+        .hero {
+            position: relative;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            margin-top: var(--nav-height);
+            background: #000;
+            overflow: hidden;
+        }
+
+        .hero-figure {
+            position: absolute;
+            right: -10%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50vw;
+            height: 50vw;
+            max-width: 700px;
+            max-height: 700px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, rgba(139,92,246,0.08), transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .hero-figure::after {
+            content: '';
+            position: absolute;
+            inset: 10%;
+            border-radius: 50%;
+            border: 1px solid rgba(139,92,246,0.08);
+        }
+
+        .hero-inner {
+            position: relative;
+            z-index: 1;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 4rem clamp(1.5rem, 4vw, 3rem);
+            width: 100%;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            align-items: center;
+        }
+
+        .hero-text h1 {
+            font-size: clamp(2.4rem, 1.8rem + 3.5vw, 4.8rem);
+            font-weight: 800;
+            line-height: 1.06;
+            letter-spacing: -0.04em;
+            color: #fff;
+            margin-bottom: 0;
+        }
+
+        .hero-text h1 .accent {
+            color: var(--purple-light);
+            position: relative;
+            display: inline-block;
+        }
+
+        .hero-text h1 .accent::after {
+            content: '';
+            position: absolute;
+            bottom: 4px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--purple);
+            border-radius: 2px;
+            transform: scaleX(0);
+            transform-origin: left;
+            animation: lineGrow 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.8s both;
+        }
+
+        @keyframes lineGrow {
+            0% { transform: scaleX(0); }
+            100% { transform: scaleX(1); }
+        }
+
+        .hero-sub {
+            font-size: clamp(0.95rem, 0.85rem + 0.4vw, 1.1rem);
+            color: rgba(255,255,255,0.45);
+            line-height: 1.7;
+            margin-top: 1.25rem;
+            max-width: 460px;
+            animation: heroFade 0.8s ease 0.3s both;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+            animation: heroFade 0.8s ease 0.5s both;
+        }
+
+        .hero-actions .cta-button {
+            padding: 0.85rem 2rem;
+            font-size: 0.95rem;
+            background: var(--purple);
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .hero-actions .cta-button:hover {
+            background: var(--purple-light);
+            box-shadow: 0 4px 24px var(--purple-glow);
+            transform: translateY(-2px);
+        }
+
+        .hero-actions .cta-button:active {
+            transform: translateY(0);
+        }
+
+        .hero-actions .cta-secondary {
+            padding: 0.85rem 2rem;
+            font-size: 0.95rem;
+            background: transparent;
+            color: #fff;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            font-family: var(--font-body);
+        }
+
+        .hero-actions .cta-secondary:hover {
+            border-color: var(--purple);
+            background: rgba(139,92,246,0.08);
+            transform: translateY(-2px);
+        }
+
+        .hero-stats {
+            animation: heroFade 0.8s ease 0.7s both;
+        }
+
+        .hero-stat {
+            padding: 1.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.06);
+        }
+
+        .hero-stat:last-child { border-bottom: none; }
+
+        .hero-stat-number {
+            font-family: var(--font-display);
+            font-size: clamp(2.2rem, 1.8rem + 2vw, 3.5rem);
+            font-weight: 800;
+            color: #fff;
+            letter-spacing: -0.03em;
+            line-height: 1;
+        }
+
+        .hero-stat-number .hl {
+            color: var(--purple);
+        }
+
+        .hero-stat-label {
+            font-size: 0.8rem;
+            color: rgba(255,255,255,0.3);
+            margin-top: 0.3rem;
+            letter-spacing: 0.03em;
+        }
+
+        @keyframes heroFade {
+            0% { opacity: 0; transform: translateY(16px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Reveal animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.7s cubic-bezier(0.16, 1, 0.3, 1), transform 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 { transition-delay: 0.1s; }
+        .reveal-delay-2 { transition-delay: 0.2s; }
+        .reveal-delay-3 { transition-delay: 0.3s; }
+        .reveal-delay-4 { transition-delay: 0.4s; }
+
+        /* Section styling */
+        .section {
+            padding: 7rem clamp(1.5rem, 4vw, 3rem);
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .section-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--purple);
+            margin-bottom: 1rem;
+        }
+
+        .section h2 {
+            font-size: clamp(1.8rem, 1.4rem + 2vw, 3rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+        }
+
+        .section .subtitle {
+            font-size: 1rem;
+            color: rgba(255,255,255,0.4);
+            max-width: 520px;
+            line-height: 1.7;
+            margin-top: 1rem;
+        }
+
+        /* Features - editorial staggered layout */
+        .features-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 3rem clamp(1.5rem, 4vw, 3rem);
+        }
+
+        .feature-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            padding: 3rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.04);
+            align-items: center;
+        }
+
+        .feature-row:first-child { padding-top: 0; }
+        .feature-row:last-child { border-bottom: none; }
+
+        .feature-row.reverse {
+            direction: rtl;
+        }
+
+        .feature-row.reverse > * {
+            direction: ltr;
+        }
+
+        .feature-visual {
+            aspect-ratio: 4 / 3;
+            border-radius: 12px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-visual svg {
+            width: 48px;
+            height: 48px;
+            stroke: var(--purple);
+            opacity: 0.4;
+        }
+
+        .feature-visual::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(139,92,246,0.04), transparent 70%);
+        }
+
+        .feature-info h3 {
+            font-size: clamp(1.2rem, 1rem + 0.6vw, 1.6rem);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-info .feature-tag {
+            display: inline-block;
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--purple);
+            margin-bottom: 0.75rem;
+        }
+
+        .feature-info p {
+            font-size: 0.9rem;
+            color: rgba(255,255,255,0.5);
+            line-height: 1.7;
+        }
+
+        .feature-info .feature-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            margin-top: 1rem;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--purple-light);
+            text-decoration: none;
+            transition: gap 0.2s;
+        }
+
+        .feature-info .feature-link:hover {
+            gap: 0.7rem;
+        }
+
+        /* Testimonials - kept as user liked it */
+        .testimonials {
+            padding: 6rem 0;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .testimonials-header {
+            padding: 0 clamp(1.5rem, 4vw, 3rem);
+            margin-bottom: 3rem;
+        }
+
+        .testimonials-header h2 {
+            font-size: clamp(1.6rem, 1.3rem + 1.5vw, 2.6rem);
+        }
+
+        .marquee {
+            display: flex;
+            width: 100%;
+            overflow: hidden;
+            user-select: none;
+            gap: 1rem;
+            padding: 1rem 0;
+        }
+
+        .marquee-row {
+            display: flex;
+            flex-shrink: 0;
+            gap: 1rem;
+            animation: marquee 22s linear infinite;
+        }
+
+        .marquee-row.reverse { animation-direction: reverse; }
+        .marquee-row:hover { animation-play-state: paused; }
+
+        @keyframes marquee {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-100%); }
+        }
+
+        .marquee-container {
+            position: relative;
+            width: 100%;
+        }
+
+        .marquee-container::before,
+        .marquee-container::after {
+            content: '';
+            position: absolute;
+            top: 0; bottom: 0;
+            width: 15%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .marquee-container::before {
+            left: 0;
+            background: linear-gradient(to right, #000, transparent);
+        }
+
+        .marquee-container::after {
+            right: 0;
+            background: linear-gradient(to left, #000, transparent);
+        }
+
+        .review-card {
+            width: 300px;
+            padding: 1.25rem;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--card);
+            transition: all 0.25s ease;
+        }
+
+        .review-card:hover {
+            border-color: rgba(139,92,246,0.2);
+            background: var(--surface);
+            transform: translateY(-2px);
+        }
+
+        .review-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .review-header img { width: 36px; height: 36px; border-radius: 50%; border: 1px solid var(--border); }
+        .review-name { font-size: 0.875rem; font-weight: 600; color: #fff; }
+        .review-username { font-size: 0.75rem; color: rgba(255,255,255,0.3); }
+        .review-body { margin-top: 0.6rem; font-size: 0.85rem; color: rgba(255,255,255,0.5); line-height: 1.6; }
+
+        /* CTA */
+        .cta-section {
+            padding: 6rem clamp(1.5rem, 4vw, 3rem);
+            text-align: center;
+            position: relative;
+        }
+
+        .cta-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 80%;
+            max-width: 500px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--purple), transparent);
+            opacity: 0.3;
+        }
+
+        .cta-section h2 {
+            font-size: clamp(1.6rem, 1.3rem + 2vw, 2.8rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            margin-bottom: 0.75rem;
+        }
+
+        .cta-section p {
+            color: rgba(255,255,255,0.4);
+            max-width: 480px;
+            margin: 0 auto 2rem;
+            font-size: 0.95rem;
+        }
+
+        .cta-section .cta-button {
+            padding: 0.9rem 2.4rem;
+            font-size: 1rem;
+            background: var(--purple);
+            border-radius: 8px;
+            font-weight: 600;
+            transition: all 0.2s ease;
+        }
+
+        .cta-section .cta-button:hover {
+            background: var(--purple-light);
+            box-shadow: 0 4px 24px var(--purple-glow);
+            transform: translateY(-2px);
+        }
+
+        @media (max-width: 900px) {
+            .hero-inner {
+                grid-template-columns: 1fr;
+                gap: 2rem;
+                padding-top: 2rem;
+                padding-bottom: 3rem;
+            }
+            .hero-figure { display: none; }
+            .hero-stats { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+            .hero-stat { border-bottom: none; padding: 0.75rem 0; }
+            .hero-stat-number { font-size: 1.6rem; }
+            .feature-row {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+                padding: 2rem 0;
+            }
+            .feature-row.reverse { direction: ltr; }
+            .feature-visual { aspect-ratio: 16/9; }
+            .testimonials { padding: 3rem 0; }
+            .review-card { width: 260px; }
+        }
+    </style>
+</head>
+<body>
+    <div id="scroll-progress"></div>
+
+    <nav class="topnav">
+        <a href="index.html" class="logo">YEDU</a>
+        <div class="nav-links">
+            <a href="index.html" class="active">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="learning-path.html">Learning Path</a>
+            <a href="study-materials.html">Study Materials</a>
+            <a href="career-guidance.html">Career Guidance</a>
+            <div class="dropdown">
+                <a href="#" class="dropbtn">Features ▾</a>
+                <div class="dropdown-content">
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                    <a href="1to1.html">1:1 Session</a>
+                    <a href="roadmap-search.html">Find Roadmap</a>
+                    <a href="roadmap-viewer.html">Roadmap Viewer</a>
+                    <a href="indexx.html">Career Game</a>
+                    <a href="admin-login.html">Admin</a>
+                </div>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span id="user-welcome" style="display:none;"></span>
+            <a href="login.html" id="login-btn">Login</a>
+            <a href="signup.html" id="signup-btn">Sign Up</a>
+            <button id="logout-btn" style="display:none;">Logout</button>
+        </div>
+        <button class="mobile-menu">&#9776;</button>
+    </nav>
+    <div class="mobile-nav">
+        <a href="index.html" class="active">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="learning-path.html">Learning Path</a>
+        <a href="study-materials.html">Study Materials</a>
+        <a href="career-guidance.html">Career Guidance</a>
+        <a href="youtube-summarizer.html">YouTube Summarizer</a>
+        <a href="faqs.html">Take a Quiz</a>
+        <a href="1to1.html">1:1 Session</a>
+        <a href="roadmap-search.html">Find Roadmap</a>
+        <a href="roadmap-viewer.html">Roadmap Viewer</a>
+        <a href="indexx.html">Career Game</a>
+        <hr style="border-color:rgba(255,255,255,0.1);margin:0.5rem 0;">
+        <a href="login.html">Login</a>
+        <a href="signup.html">Sign Up</a>
+    </div>
+
+    <section class="hero">
+        <div class="hero-figure"></div>
+        <div class="hero-inner">
+            <div class="hero-text">
+                <h1>Learn smarter<br>with <span class="accent">your AI mentor</span></h1>
+                <p class="hero-sub">
+                    Personalized learning paths, smart study materials, career guidance — all powered by AI to help you reach your goals.
+                </p>
+                <div class="hero-actions">
+                    <a href="dashboard.html" class="cta-button">Start Learning Free</a>
+                    <a href="#features" class="cta-secondary">Explore Features &rarr;</a>
+                </div>
+            </div>
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="hero-stat-number"><span class="count-up" data-target="10">0</span><span class="hl">k+</span></div>
+                    <div class="hero-stat-label">Active Learners</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-number"><span class="count-up" data-target="500">0</span><span class="hl">+</span></div>
+                    <div class="hero-stat-label">Learning Paths</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-number"><span class="count-up" data-target="95">0</span><span class="hl">%</span></div>
+                    <div class="hero-stat-label">Success Rate</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="section" id="features">
+        <p class="section-label reveal">Features</p>
+        <h2 class="reveal reveal-delay-1">Everything you need<br>to succeed</h2>
+        <p class="subtitle reveal reveal-delay-2">Powerful tools designed to accelerate your learning journey — no fluff, just what works.</p>
+    </section>
+
+    <div class="features-grid">
+        <div class="feature-row reveal">
+            <div class="feature-visual">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+            </div>
+            <div class="feature-info">
+                <p class="feature-tag">01 &mdash; Learning Paths</p>
+                <h3>AI-generated roadmaps tailored to you</h3>
+                <p>Tell us your goal and skill level, and get a structured step-by-step path with curated subtopics, time estimates, and resources — built for your pace.</p>
+                <a href="learning-path.html" class="feature-link">Create your path &rarr;</a>
+            </div>
+        </div>
+
+        <div class="feature-row reverse reveal">
+            <div class="feature-visual">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </div>
+            <div class="feature-info">
+                <p class="feature-tag">02 &mdash; Study Materials</p>
+                <h3>Smart resources curated by AI</h3>
+                <p>Search any topic and get hand-picked videos, articles, and tutorials from YouTube, Tutorialspoint, and GeeksforGeeks — matched to your learning style.</p>
+                <a href="study-materials.html" class="feature-link">Find resources &rarr;</a>
+            </div>
+        </div>
+
+        <div class="feature-row reveal">
+            <div class="feature-visual">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            </div>
+            <div class="feature-info">
+                <p class="feature-tag">03 &mdash; Smart Quizzes</p>
+                <h3>Test your knowledge, track your growth</h3>
+                <p>AI-generated quizzes that adapt to your progress. Upload your own materials or generate from any topic — instant feedback with scoring.</p>
+                <a href="faqs.html" class="feature-link">Take a quiz &rarr;</a>
+            </div>
+        </div>
+
+        <div class="feature-row reverse reveal">
+            <div class="feature-visual">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            </div>
+            <div class="feature-info">
+                <p class="feature-tag">04 &mdash; Career Guidance</p>
+                <h3>Navigate your career with confidence</h3>
+                <p>Get personalized career recommendations based on your skills, interests, and experience. Match data, growth projections, and actionable advice.</p>
+                <a href="career-guidance.html" class="feature-link">Explore careers &rarr;</a>
+            </div>
+        </div>
+
+        <div class="feature-row reveal">
+            <div class="feature-visual">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+            </div>
+            <div class="feature-info">
+                <p class="feature-tag">05 &mdash; YouTube Summarizer</p>
+                <h3>Learn faster from any video</h3>
+                <p>Paste any YouTube link and get an instant AI summary. No more scrubbing through hours of content — get the key insights in seconds.</p>
+                <a href="youtube-summarizer.html" class="feature-link">Summarize a video &rarr;</a>
+            </div>
+        </div>
+
+        <div class="feature-row reverse reveal">
+            <div class="feature-visual">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </div>
+            <div class="feature-info">
+                <p class="feature-tag">06 &mdash; 1:1 Sessions</p>
+                <h3>Real-time mentorship, AI-powered</h3>
+                <p>Book one-on-one AI mentoring sessions using Jitsi integration. Get personalized answers, code reviews, and guidance in real-time.</p>
+                <a href="1to1.html" class="feature-link">Book a session &rarr;</a>
+            </div>
+        </div>
+    </div>
+
+    <section class="testimonials">
+        <div class="testimonials-header">
+            <p class="section-label reveal">Testimonials</p>
+            <h2 class="reveal reveal-delay-1">What our users say</h2>
+        </div>
+        <div class="marquee-container">
+            <div class="marquee">
+                <div class="marquee-row">
+                    <div class="review-card">
+                        <div class="review-header">
+                            <img src="https://avatar.vercel.sh/priya" alt="Priya" loading="lazy">
+                            <div>
+                                <div class="review-name">Priya</div>
+                                <div class="review-username">@priya_dev</div>
+                            </div>
+                        </div>
+                        <div class="review-body">The roadmaps saved me months of figuring things out on my own.</div>
+                    </div>
+                    <div class="review-card">
+                        <div class="review-header">
+                            <img src="https://avatar.vercel.sh/rahul" alt="Rahul" loading="lazy">
+                            <div>
+                                <div class="review-name">Rahul</div>
+                                <div class="review-username">@rahul_codes</div>
+                            </div>
+                        </div>
+                        <div class="review-body">I went from zero to my first dev job in 6 months using this.</div>
+                    </div>
+                    <div class="review-card">
+                        <div class="review-header">
+                            <img src="https://avatar.vercel.sh/ananya" alt="Ananya" loading="lazy">
+                            <div>
+                                <div class="review-name">Ananya</div>
+                                <div class="review-username">@ananya_learns</div>
+                            </div>
+                        </div>
+                        <div class="review-body">Finally a mentor that actually adapts to my pace.</div>
+                    </div>
+                </div>
+                <div class="marquee-row reverse">
+                    <div class="review-card">
+                        <div class="review-header">
+                            <img src="https://avatar.vercel.sh/arjun" alt="Arjun" loading="lazy">
+                            <div>
+                                <div class="review-name">Arjun</div>
+                                <div class="review-username">@arjun_tech</div>
+                            </div>
+                        </div>
+                        <div class="review-body">The quizzes and study materials are exactly what I needed.</div>
+                    </div>
+                    <div class="review-card">
+                        <div class="review-header">
+                            <img src="https://avatar.vercel.sh/neha" alt="Neha" loading="lazy">
+                            <div>
+                                <div class="review-name">Neha</div>
+                                <div class="review-username">@neha_designs</div>
+                            </div>
+                        </div>
+                        <div class="review-body">Career guidance helped me switch fields confidently.</div>
+                    </div>
+                    <div class="review-card">
+                        <div class="review-header">
+                            <img src="https://avatar.vercel.sh/vikram" alt="Vikram" loading="lazy">
+                            <div>
+                                <div class="review-name">Vikram</div>
+                                <div class="review-username">@vikram_builds</div>
+                            </div>
+                        </div>
+                        <div class="review-body">The 1:1 sessions make it feel like having a real mentor.</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <h2 class="reveal">Ready to start learning?</h2>
+        <p class="reveal reveal-delay-1">Join thousands of learners already using YEDU to accelerate their careers. No credit card required.</p>
+        <a href="dashboard.html" class="cta-button reveal reveal-delay-2">Get Started Free</a>
+    </section>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">YEDU</a>
+                <p>Your AI-powered learning mentor. Personalized paths, smart resources, career guidance.</p>
+            </div>
+            <div class="footer-links">
+                <div>
+                    <h4>Learn</h4>
+                    <a href="learning-path.html">Learning Path</a>
+                    <a href="study-materials.html">Study Materials</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                </div>
+                <div>
+                    <h4>Tools</h4>
+                    <a href="career-guidance.html">Career Guidance</a>
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="roadmap-search.html">Roadmaps</a>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                    <a href="dashboard.html">Dashboard</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 YEDU. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+    <script>
+        (function() {
+            // Scroll progress
+            const progress = document.getElementById('scroll-progress');
+            if (progress) {
+                window.addEventListener('scroll', function() {
+                    const h = document.documentElement;
+                    const scroll = h.scrollTop || document.body.scrollTop;
+                    const max = h.scrollHeight - h.clientHeight;
+                    progress.style.width = max > 0 ? (scroll / max * 100) + '%' : '0%';
+                }, { passive: true });
+            }
+
+            // Intersection Observer for reveal animations
+            const revealEls = document.querySelectorAll('.reveal');
+            if (revealEls.length && 'IntersectionObserver' in window) {
+                const observer = new IntersectionObserver(function(entries) {
+                    entries.forEach(function(entry) {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('visible');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+                revealEls.forEach(function(el) { observer.observe(el); });
+            } else {
+                revealEls.forEach(function(el) { el.classList.add('visible'); });
+            }
+
+            // Count-up animation
+            var counters = document.querySelectorAll('.count-up');
+            if (counters.length && 'IntersectionObserver' in window) {
+                var counterObserver = new IntersectionObserver(function(entries) {
+                    entries.forEach(function(entry) {
+                        if (entry.isIntersecting) {
+                            var el = entry.target;
+                            var target = parseInt(el.dataset.target);
+                            var current = 0;
+                            var step = Math.max(1, Math.floor(target / 40));
+                            var interval = setInterval(function() {
+                                current += step;
+                                if (current >= target) {
+                                    current = target;
+                                    clearInterval(interval);
+                                }
+                                el.textContent = current;
+                            }, 30);
+                            counterObserver.unobserve(el);
+                        }
+                    });
+                }, { threshold: 0.5 });
+                counters.forEach(function(el) { counterObserver.observe(el); });
+            }
+        })();
+    </script>
+</body>
+</html>
+<!-- index.html -->

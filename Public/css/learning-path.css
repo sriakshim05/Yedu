@@ -1,0 +1,22 @@
+/* Learning Path page uses inline styles in learning-path.html */
+/* This file is kept for compatibility - all styles are in the page's <style> block */
+
+.link {
+  stroke: rgba(255, 255, 255, 0.15);
+  stroke-width: 1.5px;
+  fill: none;
+}
+
+.node rect {
+  rx: 6;
+  ry: 6;
+}
+
+.node text {
+  font: 12px var(--font-body, 'Inter', sans-serif);
+  fill: #fff;
+  pointer-events: none;
+}
+/* learning-path.css */
+
+/* learning-path.css */

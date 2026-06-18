@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive Roadmap Viewer</title>
+    <link rel="stylesheet" href="css/common.css">
+
+    <!-- React Flow CSS -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/reactflow@11.10.1/dist/style.min.css">
+
+    <style>
+        .viewer-container {
+            position: fixed;
+            top: var(--nav-height);
+            left: 0;
+            right: 0;
+            bottom: 0;
+            display: flex;
+            flex-direction: column;
+            background: var(--surface);
+        }
+
+        .roadmap-header {
+            background: var(--surface);
+            padding: 1rem 2rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .roadmap-title-viewer {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #fff;
+        }
+
+        .viewer-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .control-btn {
+            padding: 0.5rem 1rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .control-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        #roadmap-canvas {
+            flex: 1;
+            width: 100%;
+            background: var(--surface);
+        }
+
+        .loading {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .error {
+            color: #ff6b6b;
+        }
+
+        /* Custom node styles */
+        .react-flow__node {
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            padding: 10px;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .react-flow__node.selected {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent);
+        }
+
+        .react-flow__edge-path {
+            stroke: var(--border-light);
+            stroke-width: 2;
+        }
+
+        .react-flow__controls {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .react-flow__controls-button {
+            background: var(--surface);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .react-flow__controls-button:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+
+<body>
+    <nav class="topnav">
+        <a href="index.html" class="logo">YEDU</a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="learning-path.html">Learning Path</a>
+            <a href="study-materials.html">Study Materials</a>
+            <a href="career-guidance.html">Career Guidance</a>
+            <div class="dropdown">
+                <a href="#" class="dropbtn">Features ▾</a>
+                <div class="dropdown-content">
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                    <a href="1to1.html">1:1 Session</a>
+                    <a href="roadmap-search.html">Find Roadmap</a>
+                    <a href="roadmap-viewer.html">Roadmap Viewer</a>
+                    <a href="indexx.html">Career Game</a>
+                    <a href="admin-login.html">Admin</a>
+                </div>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span id="user-welcome" style="display:none;"></span>
+            <a href="login.html" id="login-btn">Login</a>
+            <a href="signup.html" id="signup-btn">Sign Up</a>
+            <button id="logout-btn" style="display:none;">Logout</button>
+        </div>
+        <button class="mobile-menu">&#9776;</button>
+    </nav>
+    <div class="mobile-nav">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="learning-path.html">Learning Path</a>
+        <a href="study-materials.html">Study Materials</a>
+        <a href="career-guidance.html">Career Guidance</a>
+        <a href="youtube-summarizer.html">YouTube Summarizer</a>
+        <a href="faqs.html">Take a Quiz</a>
+        <a href="1to1.html">1:1 Session</a>
+        <a href="roadmap-search.html">Find Roadmap</a>
+        <a href="roadmap-viewer.html">Roadmap Viewer</a>
+        <a href="indexx.html">Career Game</a>
+        <hr style="border-color:rgba(255,255,255,0.1);margin:0.5rem 0;">
+        <a href="login.html">Login</a>
+        <a href="signup.html">Sign Up</a>
+    </div>
+
+    <div class="viewer-container">
+        <div class="roadmap-header">
+            <h1 class="roadmap-title-viewer" id="roadmapTitle">Loading Roadmap...</h1>
+            <div class="viewer-controls">
+                <button class="control-btn" onclick="fitView()">Fit View</button>
+                <button class="control-btn" onclick="resetZoom()">Reset Zoom</button>
+                <a href="dashboard.html" class="control-btn" style="text-decoration: none;">← Back</a>
+            </div>
+        </div>
+        <div id="loadingMessage" class="loading">
+            Loading interactive roadmap...
+        </div>
+        <div id="roadmap-canvas"></div>
+    </div>
+
+    <!-- React and React Flow from CDN -->
+    <script src="script.js"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/reactflow@11.10.1/dist/umd/index.min.js"></script>
+
+    <script>
+        const { useState, useEffect, useCallback } = React;
+        const { ReactFlow, Controls, Background, useNodesState, useEdgesState } = ReactFlowRenderer;
+
+        // Get roadmap ID from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const roadmapId = urlParams.get('id');
+        const roadmapTitle = urlParams.get('title') || 'Roadmap';
+
+        // Update title
+        document.getElementById('roadmapTitle').textContent = roadmapTitle;
+        document.title = roadmapTitle + ' - Interactive Roadmap';
+
+        let reactFlowInstance = null;
+
+        // React Flow Component
+        function RoadmapViewer() {
+            const [nodes, setNodes, onNodesChange] = useNodesState([]);
+            const [edges, setEdges, onEdgesChange] = useEdgesState([]);
+            const [loading, setLoading] = useState(true);
+            const [error, setError] = useState(null);
+
+            const onInit = useCallback((instance) => {
+                reactFlowInstance = instance;
+                instance.fitView({ padding: 0.2 });
+            }, []);
+
+            useEffect(() => {
+                if (!roadmapId) {
+                    setError('No roadmap specified');
+                    setLoading(false);
+                    return;
+                }
+
+                // Fetch roadmap data from GitHub via our backend
+                fetch(`/api/roadmaps/${roadmapId}/data`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success && data.data) {
+                            const roadmapData = data.data;
+
+                            // Convert roadmap nodes to React Flow format
+                            const flowNodes = roadmapData.nodes
+                                .filter(node => node.type !== 'vertical' && node.type !== 'horizontal') // Filter out connector lines
+                                .map(node => ({
+                                    id: node.id,
+                                    type: 'default',
+                                    position: { x: node.position.x, y: node.position.y },
+                                    data: {
+                                        label: node.data.label || 'Node',
+                                    },
+                                    style: {
+                                        background: node.data.style?.backgroundColor || '#2d2d2d',
+                                        border: `2px solid ${node.data.style?.borderColor || '#35322e'}`,
+                                        borderRadius: '8px',
+                                        padding: '10px',
+                                        color: '#fff',
+                                        width: node.width || 150,
+                                        height: node.height || 50,
+                                        fontSize: node.data.style?.fontSize || 14
+                                    }
+                                }));
+
+                            // Convert edges if they exist
+                            const flowEdges = roadmapData.edges ? roadmapData.edges.map(edge => ({
+                                id: edge.id || `${edge.source}-${edge.target}`,
+                                source: edge.source,
+                                target: edge.target,
+                                type: 'smoothstep',
+                                animated: false,
+                                style: { stroke: '#35322e', strokeWidth: 2 }
+                            })) : [];
+
+                            setNodes(flowNodes);
+                            setEdges(flowEdges);
+                            setLoading(false);
+                            document.getElementById('loadingMessage').style.display = 'none';
+                        } else {
+                            throw new Error('Failed to load roadmap data');
+                        }
+                    })
+                    .catch(err => {
+                        console.error('Error loading roadmap:', err);
+                        setError('Failed to load roadmap. Please try again.');
+                        setLoading(false);
+                        document.getElementById('loadingMessage').innerHTML =
+                            `<p class="error">Failed to load roadmap.</p>
+                             <p><a href="https://roadmap.sh/${roadmapId}" target="_blank" class="control-btn">View on roadmap.sh</a></p>`;
+                    });
+            }, [roadmapId]);
+
+            if (error) {
+                return null;
+            }
+
+            return React.createElement(ReactFlow, {
+                nodes,
+                edges,
+                onNodesChange,
+                onEdgesChange,
+                onInit,
+                fitView: true,
+                attributionPosition: 'bottom-left',
+                children: [
+                    React.createElement(Controls, { key: 'controls' }),
+                    React.createElement(Background, { key: 'background', color: '#2b2824', gap: 16 })
+                ]
+            });
+        }
+
+        // Render the component
+        const root = ReactDOM.createRoot(document.getElementById('roadmap-canvas'));
+        root.render(React.createElement(RoadmapViewer));
+
+        // Control functions
+        function fitView() {
+            if (reactFlowInstance) {
+                reactFlowInstance.fitView({ padding: 0.2, duration: 400 });
+            }
+        }
+
+        function resetZoom() {
+            if (reactFlowInstance) {
+                reactFlowInstance.setViewport({ x: 0, y: 0, zoom: 1 }, { duration: 400 });
+            }
+        }
+    </script>
+
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">YEDU</a>
+                <p>Your AI-powered learning mentor. Personalized paths, smart resources, career guidance.</p>
+            </div>
+            <div class="footer-links">
+                <div>
+                    <h4>Learn</h4>
+                    <a href="learning-path.html">Learning Path</a>
+                    <a href="study-materials.html">Study Materials</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                </div>
+                <div>
+                    <h4>Tools</h4>
+                    <a href="career-guidance.html">Career Guidance</a>
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="roadmap-search.html">Roadmaps</a>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                    <a href="dashboard.html">Dashboard</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 YEDU. All rights reserved.</p>
+        </div>
+    </footer>
+</body>
+
+</html>
+<!-- roadmap-viewer.html -->
+
+<!-- roadmap-viewer.html -->

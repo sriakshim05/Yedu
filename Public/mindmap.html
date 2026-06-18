@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mind Map Creator - YEDU</title>
+    <link rel="stylesheet" href="css/common.css">
+    <script src="https://unpkg.com/vis-network@9.1.2/dist/vis-network.min.js"></script>
+    <style>
+        main { padding:2rem; margin-top:72px; }
+        .container { max-width:1200px; margin:0 auto; }
+        .toolbar { display:flex; gap:0.5rem; margin-bottom:1rem; flex-wrap:wrap; }
+        .toolbar button { padding:0.5rem 1rem; background:var(--purple); color:#fff; border:none; border-radius:4px; cursor:pointer; font-weight:500; }
+        .toolbar button:hover { background:var(--purple-light); }
+        .toolbar button.secondary { background:#555; }
+        .toolbar button.danger { background:#e74c3c; }
+        #mindmapContainer { width:100%; height:600px; background:var(--surface); border:1px solid var(--border); border-radius:8px; }
+        .input-section { margin-top:1rem; display:flex; gap:0.5rem; }
+        .input-section input[type="text"] { flex:1; }
+        .node-template { display:none; }
+        @media (max-width:768px) { #mindmapContainer { height:400px; } }
+    </style>
+</head>
+<body>
+    <nav class="topnav">
+        <a href="index.html" class="logo">YEDU</a>
+        <div class="nav-links">
+            <a href="index.html">Home</a>
+            <a href="dashboard.html">Dashboard</a>
+            <a href="learning-path.html">Learning Path</a>
+            <a href="study-materials.html">Study Materials</a>
+            <a href="career-guidance.html">Career Guidance</a>
+            <div class="dropdown">
+                <a href="#" class="dropbtn">Features ▾</a>
+                <div class="dropdown-content">
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                    <a href="1to1.html">1:1 Session</a>
+                    <a href="roadmap-search.html">Find Roadmap</a>
+                    <a href="roadmap-viewer.html">Roadmap Viewer</a>
+                    <a href="indexx.html">Career Game</a>
+                    <a href="admin-login.html">Admin</a>
+                </div>
+            </div>
+        </div>
+        <div class="nav-right">
+            <span id="user-welcome" style="display:none;"></span>
+            <a href="login.html" id="login-btn">Login</a>
+            <a href="signup.html" id="signup-btn">Sign Up</a>
+            <button id="logout-btn" style="display:none;">Logout</button>
+        </div>
+        <button class="mobile-menu">&#9776;</button>
+    </nav>
+    <div class="mobile-nav">
+        <a href="index.html">Home</a>
+        <a href="dashboard.html">Dashboard</a>
+        <a href="learning-path.html">Learning Path</a>
+        <a href="study-materials.html">Study Materials</a>
+        <a href="career-guidance.html">Career Guidance</a>
+        <a href="youtube-summarizer.html">YouTube Summarizer</a>
+        <a href="faqs.html">Take a Quiz</a>
+        <a href="1to1.html">1:1 Session</a>
+        <a href="roadmap-search.html">Find Roadmap</a>
+        <a href="roadmap-viewer.html">Roadmap Viewer</a>
+        <a href="indexx.html">Career Game</a>
+        <hr style="border-color:rgba(255,255,255,0.1);margin:0.5rem 0;">
+        <a href="login.html">Login</a>
+        <a href="signup.html">Sign Up</a>
+    </div>
+
+    <main>
+        <div class="container">
+            <h2>Mind Map Creator</h2>
+            <p style="color:rgba(255,255,255,0.6);margin-bottom:1rem;">Create visual mind maps for your learning topics. Double-click to edit text, drag to move nodes.</p>
+            
+            <div class="toolbar">
+                <button id="addNode">Add Node</button>
+                <button id="addChild">Add Child</button>
+                <button id="deleteNode" class="danger">Delete Node</button>
+                <button id="saveMap" class="secondary">Save Map</button>
+                <button id="loadMap" class="secondary">Load Map</button>
+                <button id="clearMap" class="danger">Clear Map</button>
+            </div>
+            
+            <div id="mindmapContainer"></div>
+            
+            <div class="input-section">
+                <input type="text" id="nodeText" placeholder="Enter node text...">
+                <button id="updateNode">Update Text</button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Initialize vis-network
+        let nodes = new vis.DataSet([
+            { id: 1, label: "Main Topic", color: "#666", level: 0 }
+        ]);
+
+        let edges = new vis.DataSet([]);
+
+        let container = document.getElementById('mindmapContainer');
+        let data = {
+            nodes: nodes,
+            edges: edges
+        };
+        let options = {
+            layout: {
+                hierarchical: {
+                    direction: "UD",
+                    sortMethod: "directed"
+                }
+            },
+            edges: {
+                smooth: {
+                    type: 'cubicBezier',
+                    forceDirection: 'vertical',
+                    roundness: 0.4
+                }
+            },
+            nodes: {
+                shape: 'box',
+                font: {
+                    size: 14,
+                    color: 'white'
+                },
+                borderWidth: 0,
+                shadow: true
+            },
+            interaction: {
+                dragNodes: true,
+                hover: true
+            },
+            physics: false
+        };
+
+        let network = new vis.Network(container, data, options);
+
+        let selectedNodeId = null;
+
+        // Toolbar functions
+        document.getElementById("addNode").addEventListener("click", () => {
+            const newId = nodes.length + 1;
+            nodes.add({ id: newId, label: "New Node", color: "#888", level: 0 });
+        });
+
+        document.getElementById("addChild").addEventListener("click", () => {
+            if (selectedNodeId !== null) {
+                const newId = nodes.length + 1;
+                nodes.add({ id: newId, label: "Child Node", color: "#999", level: 1 });
+                edges.add({ from: selectedNodeId, to: newId });
+            } else {
+                alert("Please select a node to add a child to");
+            }
+        });
+
+        document.getElementById("deleteNode").addEventListener("click", () => {
+            if (selectedNodeId !== null) {
+                nodes.remove(selectedNodeId);
+                selectedNodeId = null;
+            }
+        });
+
+        document.getElementById("updateNode").addEventListener("click", () => {
+            const text = document.getElementById("nodeText").value.trim();
+            if (selectedNodeId !== null && text) {
+                nodes.update({ id: selectedNodeId, label: text });
+                document.getElementById("nodeText").value = "";
+            }
+        });
+
+        document.getElementById("saveMap").addEventListener("click", () => {
+            const mapData = {
+                nodes: nodes.get(),
+                edges: edges.get()
+            };
+            localStorage.setItem("savedMindMap", JSON.stringify(mapData));
+            alert("Mind map saved locally!");
+        });
+
+        document.getElementById("loadMap").addEventListener("click", () => {
+            const savedData = localStorage.getItem("savedMindMap");
+            if (savedData) {
+                const data = JSON.parse(savedData);
+                nodes.clear();
+                edges.clear();
+                nodes.add(data.nodes);
+                edges.add(data.edges);
+            } else {
+                alert("No saved mind map found");
+            }
+        });
+
+        document.getElementById("clearMap").addEventListener("click", () => {
+            if (confirm("Are you sure you want to clear the mind map?")) {
+                nodes.clear();
+                edges.clear();
+                nodes.add({ id: 1, label: "Main Topic", color: "#666", level: 0 });
+            }
+        });
+
+        // Handle node selection
+        network.on("selectNode", function (params) {
+            selectedNodeId = params.nodes[0];
+            const node = nodes.get(selectedNodeId);
+            document.getElementById("nodeText").value = node.label || "";
+        });
+
+        network.on("deselectNode", function (params) {
+            selectedNodeId = null;
+            document.getElementById("nodeText").value = "";
+        });
+
+        // Double-click to edit (simulate)
+        network.on("doubleClick", function (params) {
+            if (params.nodes.length > 0) {
+                const nodeId = params.nodes[0];
+                const node = nodes.get(nodeId);
+                const newLabel = prompt("Edit node text:", node.label);
+                if (newLabel) {
+                    nodes.update({ id: nodeId, label: newLabel });
+                }
+            }
+        });
+    </script>
+    <footer>
+        <div class="footer-inner">
+            <div class="footer-brand">
+                <a href="index.html" class="logo">YEDU</a>
+                <p>Your AI-powered learning mentor. Personalized paths, smart resources, career guidance.</p>
+            </div>
+            <div class="footer-links">
+                <div>
+                    <h4>Learn</h4>
+                    <a href="learning-path.html">Learning Path</a>
+                    <a href="study-materials.html">Study Materials</a>
+                    <a href="faqs.html">Take a Quiz</a>
+                </div>
+                <div>
+                    <h4>Tools</h4>
+                    <a href="career-guidance.html">Career Guidance</a>
+                    <a href="youtube-summarizer.html">YouTube Summarizer</a>
+                    <a href="roadmap-search.html">Roadmaps</a>
+                </div>
+                <div>
+                    <h4>Account</h4>
+                    <a href="login.html">Login</a>
+                    <a href="signup.html">Sign Up</a>
+                    <a href="dashboard.html">Dashboard</a>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 YEDU. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
+<!-- mindmap.html -->

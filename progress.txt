@@ -1,0 +1,22 @@
+YEDU Project Progress Log
+========================================
+[2026-03-01] init project structure
+[2026-03-01] add server boilerplate
+[2026-03-02] setup express routes
+[2026-03-02] add mongodb models
+[2026-03-03] create home page
+[2026-03-03] build nav and footer
+[2026-03-04] add login page
+[2026-03-04] add signup page
+[2026-03-05] setup session auth
+[2026-03-05] create dashboard
+[2026-03-06] build learning path wizard
+[2026-03-06] add chat component
+[2026-03-07] create study materials
+[2026-03-07] add filter system
+[2026-03-08] build career guidance
+[2026-03-08] add career api
+[2026-03-09] create quiz engine
+[2026-03-09] add quiz upload
+[2026-03-10] build youtube summarizer
+[2026-03-10] add transcript fetch
